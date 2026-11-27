@@ -167,7 +167,7 @@ export const buttonVariants = cva(
 );
 
 export const buttonTextVariants = cva(
-  "shrink text-center font-sans text-sm font-semibold whitespace-nowrap",
+  "shrink text-center text-sm font-semibold whitespace-nowrap",
   {
     defaultVariants: {
       size: "default",

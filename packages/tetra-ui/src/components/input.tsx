@@ -14,6 +14,7 @@ import {
 import {
   type BlurEvent,
   type FocusEvent,
+  type GestureResponderEvent,
   Pressable,
   TextInput as RNTextInput,
   View,
@@ -154,6 +155,10 @@ export const InputGroup = ({
 
   const outlineWidth = useSharedValue(1);
   const outlineColorProgress = useSharedValue(0);
+  const pressedFillOpacity = useSharedValue(0);
+  const pressedFillStyle = useAnimatedStyle(() => ({
+    opacity: pressedFillOpacity.value,
+  }));
 
   useEffect(() => {
     if (invalid) {
@@ -190,16 +195,32 @@ export const InputGroup = ({
     onPress ?? onPressIn ?? onPressOut ?? onLongPress
   );
 
+  useEffect(() => {
+    if (!isPressable || disabled || inputFocused) {
+      pressedFillOpacity.value = 0;
+    }
+  }, [disabled, inputFocused, isPressable, pressedFillOpacity]);
+
   return (
     <Animated.View
       {...props}
       className={cn(
-        "border-continuous bg-card relative flex min-h-12 w-full flex-row items-center gap-2 rounded-lg px-3 py-2",
+        inputSurfaceVariants({ disabled }),
+        "items-center gap-2 px-3 py-2",
         disabled && "opacity-50",
         className
       )}
       style={[animatedStyle, style]}
     >
+      {/* Draw the pressed fill below the content and keep the touch target
+          above it so pressing does not wash out text or icons. */}
+      {isPressable ? (
+        <Animated.View
+          className="border-continuous bg-accent/90 dark:bg-accent/50 absolute inset-0 rounded-lg"
+          pointerEvents="none"
+          style={pressedFillStyle}
+        />
+      ) : null}
       {children}
       {isPressable ? (
         <Pressable
@@ -208,14 +229,20 @@ export const InputGroup = ({
           accessibilityRole={accessibilityRole}
           accessibilityState={accessibilityState}
           accessible={accessible}
-          className="active:bg-accent/90 dark:active:bg-accent/50 absolute inset-0 z-0 rounded-lg"
+          className="absolute inset-0 z-0 rounded-lg"
           delayLongPress={delayLongPress}
           disabled={disabled}
           hitSlop={hitSlop}
           onLongPress={onLongPress}
           onPress={onPress}
-          onPressIn={onPressIn}
-          onPressOut={onPressOut}
+          onPressIn={(event: GestureResponderEvent) => {
+            pressedFillOpacity.value = 1;
+            onPressIn?.(event);
+          }}
+          onPressOut={(event: GestureResponderEvent) => {
+            pressedFillOpacity.value = 0;
+            onPressOut?.(event);
+          }}
           pointerEvents={inputFocused ? "none" : "auto"}
           testID={testID}
         />
@@ -386,6 +413,17 @@ export const useInputAddons = (
 };
 
 // Styles
+export const inputSurfaceVariants = cva(
+  "border-continuous bg-card relative flex min-h-12 w-full flex-row rounded-lg",
+  {
+    variants: {
+      disabled: {
+        true: "opacity-50",
+      },
+    },
+  }
+);
+
 const inputAddonVariants = cva(
   "relative z-10 flex items-center justify-center",
   {

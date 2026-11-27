@@ -1,3 +1,4 @@
+import { cva } from "class-variance-authority";
 import {
   Children,
   cloneElement,
@@ -8,11 +9,16 @@ import {
   useMemo,
   useState,
 } from "react";
-import { type GestureResponderEvent, Text, View } from "react-native";
+import {
+  type GestureResponderEvent,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 import { createSlots } from "@/registry/lib/slots";
 import { cn } from "@/registry/lib/utils";
 import { Checkbox } from "@/registry/ui/checkbox";
-import { InputGroup, type InputGroupProps } from "@/registry/ui/input";
+import { inputSurfaceVariants } from "@/registry/ui/input";
 import { Radio } from "@/registry/ui/radio";
 import { Stack, type StackProps } from "@/registry/ui/stack";
 
@@ -26,6 +32,7 @@ type ChoiceboxType = "single" | "multiple";
 type ChoiceboxRootContextValue = {
   type: ChoiceboxType;
   disabled?: boolean;
+  indicator: boolean;
   invalid?: boolean;
   isSelected: (value: string) => boolean;
   toggle: (value: string) => void;
@@ -47,13 +54,16 @@ export type ChoiceboxProps = {
   disabled?: boolean;
   invalid?: boolean;
   direction?: StackProps["direction"];
+  indicator?: boolean;
   className?: string;
   children: React.ReactNode;
 };
 
-export type ChoiceboxItemProps = Omit<InputGroupProps, "children"> & {
+export type ChoiceboxItemProps = Omit<
+  React.ComponentProps<typeof Pressable>,
+  "children"
+> & {
   value: string;
-  disabled?: boolean;
   children: React.ReactNode;
 };
 
@@ -98,6 +108,7 @@ export const Choicebox = ({
   disabled,
   invalid,
   direction = "column",
+  indicator = true,
   className,
   children,
 }: ChoiceboxProps) => {
@@ -182,12 +193,13 @@ export const Choicebox = ({
   const ctx = useMemo(
     () => ({
       disabled,
+      indicator,
       invalid,
       isSelected,
       toggle,
       type,
     }),
-    [type, disabled, invalid, isSelected, toggle]
+    [type, disabled, indicator, invalid, isSelected, toggle]
   );
 
   return (
@@ -216,7 +228,7 @@ export const ChoiceboxItem = ({
   } = useChoiceboxRoot();
 
   const selected = isSelected(value);
-  const disabled = rootDisabled || itemDisabled;
+  const disabled = Boolean(rootDisabled || itemDisabled);
 
   const handlePress = useCallback(
     (event: GestureResponderEvent) => {
@@ -293,6 +305,7 @@ export const ChoiceboxItem = ({
 
 const ChoiceboxItemLayout = ({
   accessibilityRole,
+  accessibilityState,
   children,
   className,
   disabled,
@@ -303,34 +316,48 @@ const ChoiceboxItemLayout = ({
 }: Omit<ChoiceboxItemProps, "value" | "children"> & {
   accessibilityRole: "checkbox" | "radio";
   children: React.ReactNode;
+  disabled: boolean;
+  invalid?: boolean;
   selected: boolean;
 }) => {
+  const { indicator } = useChoiceboxRoot();
   const hasIndicator = choiceboxSlots.useHasSlot("indicator");
 
+  let outline: "default" | "invalid" | "selected" = "default";
+  if (invalid) {
+    outline = "invalid";
+  } else if (selected) {
+    outline = "selected";
+  }
+
   return (
-    <InputGroup
+    <Pressable
       {...props}
       accessibilityRole={accessibilityRole}
-      accessibilityState={{ checked: selected, disabled }}
+      accessibilityState={{
+        ...accessibilityState,
+        checked: selected,
+        disabled,
+      }}
       className={cn(
-        "items-start gap-3 py-3",
-        selected && "border-primary",
+        inputSurfaceVariants({ disabled }),
+        choiceboxItemVariants({ outline, selected }),
         className
       )}
       disabled={disabled}
-      focused={selected}
-      invalid={invalid}
       onPress={onPress}
     >
       <View className="min-w-0 flex-1">{children}</View>
-      <View className="shrink-0">
-        {hasIndicator ? (
-          <choiceboxSlots.Outlet name="indicator" />
-        ) : (
-          <ChoiceboxIndicatorControl />
-        )}
-      </View>
-    </InputGroup>
+      {indicator ? (
+        <View className="shrink-0">
+          {hasIndicator ? (
+            <choiceboxSlots.Outlet name="indicator" />
+          ) : (
+            <ChoiceboxIndicatorControl />
+          )}
+        </View>
+      ) : null}
+    </Pressable>
   );
 };
 
@@ -385,3 +412,23 @@ const ChoiceboxIndicatorControl = () => {
 
   return <Radio checked={selected} invalid={invalid} />;
 };
+
+// Styles
+const choiceboxItemVariants = cva("items-start gap-3 px-3 py-3 outline-1", {
+  defaultVariants: {
+    outline: "default",
+    selected: false,
+  },
+  variants: {
+    outline: {
+      default: "outline-input focus:outline-2 active:outline-2",
+      invalid: "outline-destructive outline-2",
+      selected: "outline-primary/40 outline-2",
+    },
+    selected: {
+      false:
+        "dark:bg-input/20 input/20 active:bg-input/50 dark:active:bg-input/50",
+      true: "bg-muted/80 dark:bg-muted/80 active:bg-muted dark:active:bg-muted",
+    },
+  },
+});

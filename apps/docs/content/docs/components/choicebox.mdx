@@ -151,6 +151,17 @@ Use `direction="row"` to lay out items horizontally:
 </Choicebox>
 ```
 
+## Indicator
+
+Set `indicator={false}` to hide the radio or checkbox indicator on items and indicate selection through the card styling alone:
+
+```tsx
+<Choicebox indicator={false} type="single" defaultValue="monthly">
+  <ChoiceboxItem value="monthly">Monthly</ChoiceboxItem>
+  <ChoiceboxItem value="yearly">Yearly</ChoiceboxItem>
+</Choicebox>
+```
+
 ## API Reference
 
 ### Choicebox
@@ -194,6 +205,11 @@ Root selection state. Renders children in a `Stack`.
       type: '"row" | "row-reverse" | "column" | "column-reverse"',
       default: '"column"',
     },
+    indicator: {
+      description: "Whether to display the radio or checkbox indicator on items.",
+      type: "boolean",
+      default: "true",
+    },
   }}
 />
 
@@ -229,7 +245,7 @@ Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
 
 ### ChoiceboxIndicator
 
-Renders a `Radio` or `Checkbox` from root `type` and selection state. No props. Auto-injected when omitted from `ChoiceboxItem`.
+Renders a `Radio` or `Checkbox` from root `type` and selection state. No props. Auto-injected when omitted from `ChoiceboxItem`, unless `indicator={false}` is set on `Choicebox`.
 
 ## Changelog
 
