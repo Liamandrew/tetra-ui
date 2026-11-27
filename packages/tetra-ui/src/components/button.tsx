@@ -15,10 +15,7 @@ type InternalButtonContextType = VariantProps<typeof buttonVariants> & {
   disabled?: boolean;
 };
 
-type ButtonChildProps = {
-  children: React.ReactNode;
-  className?: string;
-};
+type ButtonChildProps = React.ComponentProps<typeof Text>;
 
 export type ButtonProps = React.ComponentProps<typeof Pressable> &
   InternalButtonContextType & {
@@ -86,11 +83,15 @@ export const Button = ({
   );
 };
 
-export const ButtonText = (props: ButtonChildProps) => {
+export const ButtonText = ({
+  adjustsFontSizeToFit = true,
+  ...props
+}: ButtonChildProps) => {
   const ctx = useButtonContext();
 
   return (
     <Text
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
       {...props}
       className={cn(
         buttonTextVariants(ctx),
@@ -166,7 +167,7 @@ export const buttonVariants = cva(
 );
 
 export const buttonTextVariants = cva(
-  "text-sm font-semibold whitespace-nowrap",
+  "shrink text-center font-sans text-sm font-semibold whitespace-nowrap",
   {
     defaultVariants: {
       size: "default",
@@ -174,11 +175,11 @@ export const buttonTextVariants = cva(
     },
     variants: {
       size: {
-        default: "text-lg",
+        default: "text-base",
         icon: "",
         "icon-lg": "",
         "icon-sm": "",
-        lg: "text-xl",
+        lg: "text-lg",
         sm: "text-sm",
       },
       variant: {
@@ -200,12 +201,12 @@ export const buttonIconVariants = cva("", {
   },
   variants: {
     size: {
-      default: "size-6",
+      default: "size-5",
       icon: "size-7",
       "icon-lg": "size-8",
-      "icon-sm": "size-6",
-      lg: "size-7",
-      sm: "size-5",
+      "icon-sm": "size-5",
+      lg: "size-6",
+      sm: "size-4",
     },
     variant: {
       default: "text-primary-foreground",
