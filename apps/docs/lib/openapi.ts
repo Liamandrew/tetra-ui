@@ -121,6 +121,56 @@ export const openApiDocument = {
         tags: ["meta"],
       },
     },
+    "/r/{base}/{name}.json": {
+      get: {
+        operationId: "getRegistryBaseItem",
+        parameters: [
+          {
+            description:
+              "Component base. react-native is React Native with Uniwind.",
+            in: "path",
+            name: "base",
+            required: true,
+            schema: {
+              enum: ["react-native"],
+              type: "string",
+            },
+          },
+          {
+            description:
+              "Registry item name, such as button or native-select. Matches the shadcn CLI argument after @tetra-ui/.",
+            in: "path",
+            name: "name",
+            required: true,
+            schema: {
+              pattern: "^[a-z0-9-]+$",
+              type: "string",
+            },
+          },
+        ],
+        responses: {
+          "200": {
+            content: {
+              "application/json": {
+                schema: { type: "object" },
+              },
+            },
+            description:
+              "shadcn-compatible registry item for the selected base.",
+          },
+          "404": {
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiError" },
+              },
+            },
+            description: "Unknown registry base or item.",
+          },
+        },
+        summary: "Component registry item for a base",
+        tags: ["registry"],
+      },
+    },
     "/r/{name}.json": {
       get: {
         operationId: "getRegistryItem",

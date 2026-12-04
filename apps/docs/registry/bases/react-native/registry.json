@@ -12,7 +12,7 @@
       "registryDependencies": ["@tetra-ui/icons", "@tetra-ui/slot"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/accordion.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/accordion.tsx",
           "type": "registry:ui"
         }
       ]
@@ -25,7 +25,7 @@
       "registryDependencies": ["@tetra-ui/icons", "@tetra-ui/input"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/action-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/action-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -38,7 +38,7 @@
       "registryDependencies": ["@tetra-ui/slots"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/alert.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/alert.tsx",
           "type": "registry:ui"
         }
       ]
@@ -51,7 +51,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/avatar.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/avatar.tsx",
           "type": "registry:ui"
         }
       ]
@@ -64,7 +64,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/badge.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/badge.tsx",
           "type": "registry:ui"
         }
       ]
@@ -77,7 +77,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/button.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/button.tsx",
           "type": "registry:ui"
         }
       ]
@@ -90,7 +90,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/card.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/card.tsx",
           "type": "registry:ui"
         }
       ]
@@ -108,7 +108,7 @@
       "registryDependencies": ["@tetra-ui/button", "@tetra-ui/icons"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/carousel.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/carousel.tsx",
           "type": "registry:ui"
         }
       ]
@@ -122,7 +122,7 @@
       "registryDependencies": ["@tetra-ui/icons", "@tetra-ui/input"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/checkbox.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/checkbox.tsx",
           "type": "registry:ui"
         }
       ]
@@ -141,7 +141,7 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/choicebox.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/choicebox.tsx",
           "type": "registry:ui"
         }
       ]
@@ -154,7 +154,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/chip.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/chip.tsx",
           "type": "registry:ui"
         }
       ]
@@ -167,7 +167,7 @@
       "registryDependencies": ["@tetra-ui/text"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/empty.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/empty.tsx",
           "type": "registry:ui"
         }
       ]
@@ -189,7 +189,7 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/floating-action-button.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/floating-action-button.tsx",
           "type": "registry:ui"
         }
       ]
@@ -204,7 +204,7 @@
       "devDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/form.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/form.tsx",
           "type": "registry:ui"
         }
       ]
@@ -217,7 +217,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/heading.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/heading.tsx",
           "type": "registry:ui"
         }
       ]
@@ -231,11 +231,11 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/icons/index.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/icons/index.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/icons/styled-icon.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/icons/styled-icon.tsx",
           "type": "registry:ui"
         }
       ]
@@ -248,7 +248,7 @@
       "registryDependencies": ["@tetra-ui/text"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/inline-list.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/inline-list.tsx",
           "type": "registry:ui"
         }
       ]
@@ -262,7 +262,7 @@
       "registryDependencies": ["@tetra-ui/button"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -275,7 +275,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/label.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/label.tsx",
           "type": "registry:ui"
         }
       ]
@@ -289,27 +289,27 @@
       "registryDependencies": ["@tetra-ui/slots"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/menu/index.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/menu/index.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/menu/menu-types.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/menu/menu-types.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/menu/menu-slots.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/menu/menu-slots.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/menu/menu.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/menu/menu.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/menu/menu.ios.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/menu/menu.ios.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/menu/menu.android.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/menu/menu.android.tsx",
           "type": "registry:ui"
         }
       ]
@@ -333,35 +333,35 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/index.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/index.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet-types.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet-types.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet-slots.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet-slots.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet-context.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet-context.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet-common.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet-common.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet.ios.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet.ios.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/bottom-sheet/bottom-sheet.android.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/bottom-sheet/bottom-sheet.android.tsx",
           "type": "registry:ui"
         }
       ]
@@ -382,23 +382,23 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/native-date-select/index.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/index.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-date-select/native-date-select.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/native-date-select.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-date-select/native-date-select-slots.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/native-date-select-slots.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-date-select/native-date-select-picker.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/native-date-select-picker.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-date-select/native-date-select-picker.ios.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/native-date-select-picker.ios.tsx",
           "type": "registry:ui"
         }
       ]
@@ -419,31 +419,31 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/index.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/index.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/native-select.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/native-select.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/native-select-slots.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/native-select-slots.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/native-select-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/native-select-input.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/native-select-input.android.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/native-select-input.android.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/native-select-picker.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/native-select-picker.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/native-select/native-select-picker.ios.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/native-select/native-select-picker.ios.tsx",
           "type": "registry:ui"
         }
       ]
@@ -457,7 +457,7 @@
       "registryDependencies": ["@tetra-ui/input", "@tetra-ui/text"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/otp-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/otp-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -474,7 +474,7 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/password-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/password-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -495,15 +495,15 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/popover.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/popover.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/hooks/use-relative-position.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/hooks/use-relative-position.ts",
           "type": "registry:hook"
         },
         {
-          "path": "../../packages/tetra-ui/src/lib/relative-position.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/lib/relative-position.ts",
           "type": "registry:lib"
         }
       ]
@@ -517,7 +517,7 @@
       "registryDependencies": ["@tetra-ui/text"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/progress.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/progress.tsx",
           "type": "registry:ui"
         }
       ]
@@ -531,7 +531,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/radio.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/radio.tsx",
           "type": "registry:ui"
         }
       ]
@@ -545,7 +545,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/portal.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/portal.tsx",
           "type": "registry:ui"
         }
       ]
@@ -558,7 +558,7 @@
       "registryDependencies": ["@tetra-ui/icons", "@tetra-ui/input"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/search-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/search-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -572,7 +572,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/scrim.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/scrim.tsx",
           "type": "registry:ui"
         }
       ]
@@ -586,27 +586,27 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/segmented-control/index.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/segmented-control/index.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/segmented-control/segmented-control-types.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/segmented-control/segmented-control-types.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/segmented-control/segmented-control-utils.ts",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/segmented-control/segmented-control-utils.ts",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/segmented-control/segmented-control.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/segmented-control/segmented-control.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/segmented-control/segmented-control.ios.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/segmented-control/segmented-control.ios.tsx",
           "type": "registry:ui"
         },
         {
-          "path": "../../packages/tetra-ui/src/components/segmented-control/segmented-control.android.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/segmented-control/segmented-control.android.tsx",
           "type": "registry:ui"
         }
       ]
@@ -628,7 +628,7 @@
       ],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/select.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/select.tsx",
           "type": "registry:ui"
         }
       ]
@@ -641,7 +641,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/separator.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/separator.tsx",
           "type": "registry:ui"
         }
       ]
@@ -655,7 +655,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/skeleton.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/skeleton.tsx",
           "type": "registry:ui"
         }
       ]
@@ -669,7 +669,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/slider.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/slider.tsx",
           "type": "registry:ui"
         }
       ]
@@ -682,7 +682,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/slot.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/slot.tsx",
           "type": "registry:ui"
         }
       ]
@@ -695,7 +695,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/lib/slots.ts",
+          "path": "../../packages/tetra-ui/src/shared/slots.ts",
           "type": "registry:lib"
         }
       ]
@@ -708,7 +708,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/stack.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/stack.tsx",
           "type": "registry:ui"
         }
       ]
@@ -722,7 +722,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/switch.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/switch.tsx",
           "type": "registry:ui"
         }
       ]
@@ -739,7 +739,7 @@
       "registryDependencies": ["@tetra-ui/slots"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/swipeable.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/swipeable.tsx",
           "type": "registry:ui"
         }
       ]
@@ -752,7 +752,7 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/text.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/text.tsx",
           "type": "registry:ui"
         }
       ]
@@ -765,7 +765,7 @@
       "registryDependencies": ["@tetra-ui/input"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/text-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/text-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -778,7 +778,7 @@
       "registryDependencies": ["@tetra-ui/input"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/textarea-input.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/textarea-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -800,7 +800,7 @@
       "registryDependencies": ["@tetra-ui/icons", "@tetra-ui/text"],
       "files": [
         {
-          "path": "../../packages/tetra-ui/src/components/toast.tsx",
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/toast.tsx",
           "type": "registry:ui"
         }
       ]

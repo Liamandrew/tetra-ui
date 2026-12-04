@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @import "uniwind";
 
-@source "../../../../apps/example/**/*.{ts,tsx}";
-@source "../../../../packages/tetra-ui/src";
+@source "../../../../../../apps/expo/**/*.{ts,tsx}";
+@source "../../../../../../packages/tetra-ui/src/bases/react-native";
 
 @layer theme {
   :root {

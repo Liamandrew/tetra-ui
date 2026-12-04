@@ -1,0 +1,26 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": ["./*"],
+      "@/components/ui/*": [
+        "../../packages/tetra-ui/src/bases/react-native/components/*"
+      ],
+      "@/lib/utils": ["../../packages/tetra-ui/src/shared/utils"],
+      "@/registry/hooks/*": [
+        "../../packages/tetra-ui/src/bases/react-native/hooks/*"
+      ],
+      "@/registry/lib/*": [
+        "../../packages/tetra-ui/src/bases/react-native/lib/*"
+      ],
+      "@/registry/ui/*": [
+        "../../packages/tetra-ui/src/bases/react-native/components/*"
+      ],
+      "@repo/tetra-ui/components/*": [
+        "../../packages/tetra-ui/src/bases/react-native/components/*"
+      ]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}

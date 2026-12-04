@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 import ts from "typescript";
-import registry from "../registry/registry.json";
+import registry from "../registry/bases/react-native/registry.json";
 
 const items = new Map(registry.items.map((item) => [item.name, item]));
 type RegistryItem = (typeof registry.items)[number];

@@ -181,6 +181,9 @@ export function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
     "prefix": ""
   },
   "iconLibrary": "lucide",
+  "registries": {
+    "@tetra-ui": "https://tetra-ui.com/r/react-native/{name}.json"
+  },
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",
@@ -190,6 +193,8 @@ export function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
   }
 }
 ```
+
+`https://tetra-ui.com/r/{name}.json` serves the same React Native components.
 
 Learn more about the `components.json` file and how to configure it [here](https://ui.shadcn.com/docs/components-json).
 

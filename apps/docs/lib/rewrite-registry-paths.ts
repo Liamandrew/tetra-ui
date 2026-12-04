@@ -2,44 +2,52 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SOURCE_ROOT = "../../packages/tetra-ui/src/";
+const BASE_SOURCE =
+  /^(?:.*\/)?packages\/tetra-ui\/src\/bases\/[^/]+\/(?<directory>components|hooks|lib)\/(?<rest>.+)$/u;
 
-const getRegistryPrefix = (sourceDir: string) => {
-  if (sourceDir === "components") {
-    return "ui";
-  }
-  if (sourceDir === "hooks") {
-    return "hooks";
-  }
-  if (sourceDir === "lib") {
-    return "lib";
-  }
+const SHARED_SOURCE =
+  /^(?:.*\/)?packages\/tetra-ui\/src\/shared\/(?<rest>.+)$/u;
 
-  return null;
+const prefixFor = (directory: string) => {
+  switch (directory) {
+    case "components": {
+      return "ui";
+    }
+    case "hooks": {
+      return "hooks";
+    }
+    case "lib": {
+      return "lib";
+    }
+    default: {
+      throw new Error(
+        `Unknown source subdirectory in registry path: ${directory}`
+      );
+    }
+  }
+};
+
+const assertNoParentSegment = (rest: string, filePath: string) => {
+  if (rest.split("/").includes("..")) {
+    throw new Error(`Cannot rewrite unsafe registry path: ${filePath}`);
+  }
 };
 
 export const toSafeRegistryPath = (filePath: string) => {
   const normalized = filePath.replaceAll("\\", "/");
+  const baseMatch = BASE_SOURCE.exec(normalized);
+  const baseDirectory = baseMatch?.groups?.directory;
+  const baseRest = baseMatch?.groups?.rest;
 
-  if (normalized.startsWith(SOURCE_ROOT)) {
-    const rest = normalized.slice(SOURCE_ROOT.length);
-    const slashIndex = rest.indexOf("/");
+  if (baseDirectory && baseRest) {
+    assertNoParentSegment(baseRest, filePath);
+    return `${prefixFor(baseDirectory)}/${baseRest}`;
+  }
 
-    if (slashIndex === -1) {
-      throw new Error(
-        `Registry path is missing a source subdirectory: ${filePath}`
-      );
-    }
-
-    const registryPrefix = getRegistryPrefix(rest.slice(0, slashIndex));
-
-    if (!registryPrefix) {
-      throw new Error(
-        `Unknown source subdirectory in registry path: ${filePath}`
-      );
-    }
-
-    return `${registryPrefix}/${rest.slice(slashIndex + 1)}`;
+  const sharedRest = SHARED_SOURCE.exec(normalized)?.groups?.rest;
+  if (sharedRest) {
+    assertNoParentSegment(sharedRest, filePath);
+    return `lib/${sharedRest}`;
   }
 
   if (normalized.includes("..")) {

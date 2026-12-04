@@ -71,7 +71,7 @@ Full setup guide: [tetra-ui.com/docs/installation](https://tetra-ui.com/docs/ins
 tetra-ui/
 ├── apps/
 │   ├── docs/          # Documentation site (tetra-ui.com)
-│   └── example/       # Expo example app
+│   └── expo/          # Expo example app
 ├── packages/
 │   └── tetra-ui/      # Component source
 ```
@@ -81,10 +81,10 @@ tetra-ui/
 ```bash
 pnpm install
 pnpm dev:docs      # Documentation site
-pnpm dev:example   # Expo example app
+pnpm dev:expo      # Expo example app
 ```
 
-Rebuild the component registry after editing `apps/docs/registry/registry.json`:
+Rebuild the component registry after editing `apps/docs/registry/bases/<base>/registry.json`:
 
 ```bash
 pnpm --filter docs registry:build

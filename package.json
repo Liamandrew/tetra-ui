@@ -8,7 +8,7 @@
     "clean": "git clean -xdf node_modules",
     "dev": "turbo run dev",
     "dev:docs": "turbo run dev --filter=docs",
-    "dev:example": "turbo run dev --filter=example",
+    "dev:expo": "turbo run dev --filter=@repo/expo",
     "fix:lint": "npx ultracite fix",
     "registry:build": "turbo run registry:build --filter=docs",
     "test": "turbo run test"

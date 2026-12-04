@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getRelativePosition } from "../../../packages/tetra-ui/src/lib/relative-position";
+import { getRelativePosition } from "../../../packages/tetra-ui/src/bases/react-native/lib/relative-position";
 
 const fixture = {
   contentLayout: { height: 100, width: 120, x: 0, y: 0 },

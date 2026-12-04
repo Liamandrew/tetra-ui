@@ -7,7 +7,8 @@ This repository and the tetra-ui component registry are for **React Native** app
 tetra-ui brings the [shadcn/ui](https://ui.shadcn.com) copy-paste model to React Native. Components are **not** installed from npm as a black-box package. They are added to the user's project with the shadcn CLI and live in the user's codebase.
 
 - Docs: https://tetra-ui.com/docs
-- Registry: https://tetra-ui.com/r/{name}.json
+- Registry: https://tetra-ui.com/r/react-native/{name}.json
+- Legacy registry: https://tetra-ui.com/r/{name}.json
 - Full reference: https://tetra-ui.com/llms-full.txt
 
 ## Requirements
@@ -31,12 +32,12 @@ The user's `components.json` must include this registry entry:
 ```json
 {
   "registries": {
-    "@tetra-ui": "https://tetra-ui.com/r/{name}.json"
+    "@tetra-ui": "https://tetra-ui.com/r/react-native/{name}.json"
   }
 }
 ```
 
-The CLI resolves `@tetra-ui/{component}` against that registry and copies source files into the project (typically `@/components/ui/`).
+`https://tetra-ui.com/r/{name}.json` serves the same components. The CLI resolves `@tetra-ui/{component}` against the configured URL and copies source files into the project (typically `@/components/ui/`). Dependencies stay on that registry because they are also `@tetra-ui/...` names.
 
 ## Import paths
 
@@ -112,11 +113,14 @@ Requires bottom-sheet on mobile. Install with `npx shadcn@latest add @tetra-ui/s
 
 ## Working in this monorepo
 
-- Component source: `packages/tetra-ui/src/components/`
-- Registry definition: `apps/docs/registry/registry.json`
+- React Native components: `packages/tetra-ui/src/bases/react-native/`
+- Host-agnostic helpers (`cn`, slots): `packages/tetra-ui/src/shared/`
+- Registry definition: `apps/docs/registry/bases/react-native/registry.json`
 - Docs content: `apps/docs/content/docs/`
-- Example Expo app: `apps/example/`
+- Example Expo app: `apps/expo/`
 - Rebuild registry after changes: `pnpm --filter docs registry:build`
+
+Components are React Native, Uniwind, and Expo. `packages/tetra-ui/src/bases/react-native/lib/utils.ts` and `lib/slots.ts` re-export the shared helpers for the `@/registry/lib` alias. Edit `packages/tetra-ui/src/shared/`, and point the registry item at that file.
 
 ## When the user asks to set up tetra-ui
 

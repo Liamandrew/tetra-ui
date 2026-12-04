@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./components/*": "./src/components/*.tsx",
-    "./hooks/*": "./src/hooks/*.ts",
-    "./lib/*": "./src/lib/*.ts",
-    "./globals.css": "./src/styles/globals.css"
+    "./components/*": "./src/bases/react-native/components/*.tsx",
+    "./hooks/*": "./src/bases/react-native/hooks/*.ts",
+    "./lib/*": "./src/bases/react-native/lib/*.ts",
+    "./shared/*": "./src/shared/*.ts",
+    "./globals.css": "./src/bases/react-native/styles/globals.css"
   },
   "scripts": {
     "check:types": "tsc --noEmit"

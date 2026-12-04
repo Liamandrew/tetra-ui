@@ -10,6 +10,10 @@ describe("openApiDocument", () => {
     assert.ok(openApiDocument.paths["/r/registry.json"]);
     assert.ok(openApiDocument.paths["/r/{name}.json"]);
     assert.ok(openApiDocument.paths["/r/{name}.json"].get.responses["404"]);
+    assert.ok(openApiDocument.paths["/r/{base}/{name}.json"]);
+    assert.ok(
+      openApiDocument.paths["/r/{base}/{name}.json"].get.responses["404"]
+    );
     assert.ok(openApiDocument.components.schemas.ApiError);
   });
 });

@@ -11,7 +11,7 @@ describe("toSafeRegistryPath", () => {
   it("rewrites nested component paths under the ui prefix", () => {
     assert.equal(
       toSafeRegistryPath(
-        "../../packages/tetra-ui/src/components/native-date-select/index.ts"
+        "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/index.ts"
       ),
       "ui/native-date-select/index.ts"
     );
@@ -20,16 +20,25 @@ describe("toSafeRegistryPath", () => {
   it("rewrites hook paths under the hooks prefix", () => {
     assert.equal(
       toSafeRegistryPath(
-        "../../packages/tetra-ui/src/hooks/use-relative-position.ts"
+        "../../packages/tetra-ui/src/bases/react-native/hooks/use-relative-position.ts"
       ),
       "hooks/use-relative-position.ts"
     );
   });
 
-  it("rewrites lib paths under the lib prefix", () => {
+  it("rewrites shared helpers under the lib prefix", () => {
     assert.equal(
-      toSafeRegistryPath("../../packages/tetra-ui/src/lib/slots.ts"),
+      toSafeRegistryPath("../../packages/tetra-ui/src/shared/slots.ts"),
       "lib/slots.ts"
+    );
+  });
+
+  it("rewrites a nitro base component onto the same ui path", () => {
+    assert.equal(
+      toSafeRegistryPath(
+        "../../packages/tetra-ui/src/bases/nitro/components/button.tsx"
+      ),
+      "ui/button.tsx"
     );
   });
 });
@@ -71,11 +80,11 @@ describe("rewriteFiles", () => {
   it("adds alias targets so nested ui files keep their directories", () => {
     const files = rewriteFiles([
       {
-        path: "../../packages/tetra-ui/src/components/native-date-select/index.ts",
+        path: "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/index.ts",
         type: "registry:ui",
       },
       {
-        path: "../../packages/tetra-ui/src/components/native-date-select/native-date-select.tsx",
+        path: "../../packages/tetra-ui/src/bases/react-native/components/native-date-select/native-date-select.tsx",
         type: "registry:ui",
       },
     ]);
@@ -99,7 +108,7 @@ describe("rewriteFiles", () => {
       {
         content:
           'import { cn } from "@/registry/lib/utils";\nimport { Slot } from "@/registry/ui/slot";\n',
-        path: "../../packages/tetra-ui/src/components/button.tsx",
+        path: "../../packages/tetra-ui/src/bases/react-native/components/button.tsx",
         type: "registry:ui",
       },
     ]);
@@ -118,7 +127,7 @@ describe("rewriteFiles", () => {
   it("preserves an explicit target", () => {
     const files = rewriteFiles([
       {
-        path: "../../packages/tetra-ui/src/components/button.tsx",
+        path: "../../packages/tetra-ui/src/bases/react-native/components/button.tsx",
         target: "~/custom/button.tsx",
         type: "registry:ui",
       },

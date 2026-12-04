@@ -5,9 +5,9 @@
     "rootDir": ".",
     "moduleSuffixes": [".ios", ".android", ""],
     "paths": {
-      "@/registry/ui/*": ["./src/components/*"],
-      "@/registry/lib/*": ["./src/lib/*"],
-      "@/registry/hooks/*": ["./src/hooks/*"]
+      "@/registry/ui/*": ["./src/bases/react-native/components/*"],
+      "@/registry/lib/*": ["./src/bases/react-native/lib/*"],
+      "@/registry/hooks/*": ["./src/bases/react-native/hooks/*"]
     }
   },
   "include": [".", "uniwind-types.d.ts"],
