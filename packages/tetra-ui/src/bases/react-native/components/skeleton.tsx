@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo } from "react";
+import { View } from "react-native";
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -18,9 +19,7 @@ type InternalSkeletonGroupContextType = {
   opacity: SharedValue<number>;
 };
 
-type SkeletonGroupProps = {
-  children: React.ReactNode;
-};
+type SkeletonGroupProps = React.ComponentProps<typeof View>;
 
 type SkeletonProps = React.ComponentProps<typeof Animated.View>;
 
@@ -31,16 +30,22 @@ const SkeletonGroupContext =
 const useSkeletonGroupContext = () => useContext(SkeletonGroupContext);
 
 // Components
-export const SkeletonGroup = ({ children }: SkeletonGroupProps) => {
-  const opacity = useSharedValue(MIN_OPACITY);
+export const SkeletonGroup = (props: SkeletonGroupProps) => {
+  const parentContext = useSkeletonGroupContext();
+  const localOpacity = useSharedValue(MIN_OPACITY);
+  const opacity = parentContext?.opacity ?? localOpacity;
 
   useEffect(() => {
-    opacity.value = withRepeat(
+    if (parentContext) {
+      return;
+    }
+
+    localOpacity.value = withRepeat(
       withTiming(MAX_OPACITY, { duration: ANIMATION_DURATION }),
       -1,
       true
     );
-  }, [opacity]);
+  }, [parentContext, localOpacity]);
 
   const ctx = useMemo(() => {
     return {
@@ -50,7 +55,10 @@ export const SkeletonGroup = ({ children }: SkeletonGroupProps) => {
 
   return (
     <SkeletonGroupContext.Provider value={ctx}>
-      {children}
+      <View
+        accessibilityRole={parentContext ? undefined : "progressbar"}
+        {...props}
+      />
     </SkeletonGroupContext.Provider>
   );
 };
