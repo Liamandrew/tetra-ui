@@ -85,6 +85,7 @@ export const Button = ({
 
 export const ButtonText = ({
   adjustsFontSizeToFit = true,
+  numberOfLines = 1,
   ...props
 }: ButtonChildProps) => {
   const ctx = useButtonContext();
@@ -92,6 +93,7 @@ export const ButtonText = ({
   return (
     <Text
       adjustsFontSizeToFit={adjustsFontSizeToFit}
+      numberOfLines={numberOfLines}
       {...props}
       className={cn(
         buttonTextVariants(ctx),
