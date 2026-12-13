@@ -15,7 +15,6 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@/.source": ["./.source/index.ts"],
       "@/*": ["./*"],
       "@repo/shadcn-ui/*": ["../../packages/shadcn-ui/src/*"]
     },

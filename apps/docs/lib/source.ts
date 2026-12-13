@@ -1,7 +1,25 @@
 import { loader } from "fumadocs-core/source";
-import { docs } from "@/.source/server";
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
+import { defineDocs } from "fumadocs-mdx/macro";
+import { z } from "zod";
 
-// See https://fumadocs.vercel.app/docs/headless/source-api for more info
+export const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    schema: pageSchema.extend({
+      links: z
+        .object({
+          sourceCode: z.string().optional(),
+        })
+        .optional(),
+    }),
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
+
+// See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
   // it assigns a URL to your pages
   baseUrl: "/docs",
