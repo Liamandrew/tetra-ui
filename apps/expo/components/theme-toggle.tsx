@@ -9,6 +9,9 @@ export function ThemeToggle() {
 
   return (
     <Button
+      accessibilityLabel={
+        theme === "light" ? "Use dark mode" : "Use light mode"
+      }
       onPress={() => Uniwind.setTheme(theme === "light" ? "dark" : "light")}
       size="icon"
       variant="link"

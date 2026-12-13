@@ -1,6 +1,6 @@
 ---
 title: Form
-description: Components and utilities that help you compose forms.
+description: Connect labels, controls and validation errors with React Hook Form.
 ---
 
 <ComponentPreview name="form" type="png" />
@@ -68,9 +68,11 @@ import { TextInput } from "@/components/ui/text-input";
 
 ### React Hook Form
 
+Pass the field name and form errors to `validateField`. When the field is invalid, `FieldErrorMessage` replaces the hint. Submit the empty form to see the error, then enter a name and try again.
+
 ```tsx
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/button";
+import { Controller, useForm } from "react-hook-form";
+import { Button, ButtonText } from "@/components/ui/button";
 import {
   Field,
   FieldControl,
@@ -78,39 +80,25 @@ import {
   FieldLabel,
   validateField,
 } from "@/components/ui/form";
-import { PasswordInput } from "@/components/ui/password-input";
 import { TextInput } from "@/components/ui/text-input";
-import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
-```
 
-```tsx
+export function NameForm({ onSave }: { onSave: (name: string) => void }) {
+  const form = useForm({ defaultValues: { name: "" } });
+  const submit = form.handleSubmit(({ name }) => onSave(name.trim()));
 
-const formSchema = z.object({
-  username: z.string(),
-  password: z.string(),
-});
-
-const Form = () => {
-  const form = useForm({
-    resolver: zodResolver(formSchema),
-  });
-
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    console.log(data);
-  };
   return (
     <>
       <Controller
         control={form.control}
-        name="username"
+        name="name"
+        rules={{ validate: value => value.trim().length > 0 || "Enter your name" }}
         render={({ field, formState }) => (
-          <Field {...validateField(formState.errors, "username")}>
-            <FieldLabel>Username</FieldLabel>
+          <Field {...validateField(formState.errors, "name")}>
+            <FieldLabel>Name</FieldLabel>
             <FieldControl>
               <TextInput
+                accessibilityLabel="Name"
                 onChangeText={field.onChange}
-                placeholder="Enter your username"
                 value={field.value}
               />
             </FieldControl>
@@ -118,30 +106,15 @@ const Form = () => {
           </Field>
         )}
       />
-      <Controller
-        control={form.control}
-        name="password"
-        render={({ field, formState }) => (
-          <Field {...validateField(formState.errors, "password")}>
-            <FieldLabel>Password</FieldLabel>
-            <FieldControl>
-              <PasswordInput
-                onChangeText={field.onChange}
-                placeholder="Enter your password"
-                value={field.value}
-              />
-            </FieldControl>
-            <FieldErrorMessage />
-          </Field>
-        )}
-      />
-
-      <Button onPress={form.handleSubmit(onSubmit)}>Submit</Button>
+      <Button onPress={() => submit()}>
+        <ButtonText>Save</ButtonText>
+      </Button>
     </>
   );
-};
-
+}
 ```
+
+For schema validation with Zod and multiple steps, see [Onboarding](/docs/blocks/onboarding).
 
 ## API Reference
 

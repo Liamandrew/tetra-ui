@@ -1,5 +1,5 @@
 import { Slot } from "expo-router";
 
-export default function ExperiencesLayout() {
+export default function BlocksLayout() {
   return <Slot />;
 }

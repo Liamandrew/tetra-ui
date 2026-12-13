@@ -39,7 +39,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { DemoHint } from "@/components/demo-hint";
-import { ScreenScrollView } from "@/components/screen";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
 
 const credentialsSchema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -62,7 +62,7 @@ const STEP_LABEL: Record<Step, string> = {
   otp: "Verify",
 };
 
-export default function SignInExperience() {
+export default function SignInBlock() {
   const [step, setStep] = useState<Step>("credentials");
   const [email, setEmail] = useState("");
   const [errorMessage, setErrorMessage] = useState<string>();
@@ -81,7 +81,7 @@ export default function SignInExperience() {
   const stepLabel = STEP_LABEL[step];
 
   const onCredentialsSubmit = form.handleSubmit((data) => {
-    if (data.password === "wrong") {
+    if (data.password === "wrongpass") {
       setErrorMessage("Incorrect password. Please try again.");
       return;
     }
@@ -91,8 +91,8 @@ export default function SignInExperience() {
     setOtpValue("");
     setOtpInvalid(false);
     setStep("otp");
-    toast.info("Verification code sent", {
-      description: `We sent a 6-digit code to ${data.email}`,
+    toast.info("Demo code", {
+      description: "Use 123456 to continue.",
     });
   });
 
@@ -116,7 +116,12 @@ export default function SignInExperience() {
       <RouterStack.Screen options={{ headerTitle: "Sign in" }} />
       <ScreenScrollView contentContainerClassName="p-4 pb-8">
         <Stack className="w-full" gap="lg">
-          <Progress max={3} value={progressValue} variant="steps">
+          <Progress
+            className="flex-row"
+            max={3}
+            value={progressValue}
+            variant="steps"
+          >
             <ProgressLabel>{stepLabel}</ProgressLabel>
             <ProgressValue />
           </Progress>
@@ -135,8 +140,8 @@ export default function SignInExperience() {
                   </Text>
                 </Stack>
                 <DemoHint className="mt-1.5">
-                  Any password works except &quot;wrong&quot;, which shows an
-                  error state.
+                  Use a sample password of 8 or more characters. Try
+                  &quot;wrongpass&quot; to see an error.
                 </DemoHint>
               </Stack>
 
@@ -204,7 +209,7 @@ export default function SignInExperience() {
                 <Stack className="min-w-0 flex-1" gap="xs">
                   <Heading level="2">Check your email</Heading>
                   <Text className="text-muted-foreground">
-                    Enter the 6-digit code we sent to {email}.
+                    Enter the six-digit code for {email}.
                   </Text>
                 </Stack>
                 <DemoHint className="mt-1.5">
@@ -225,9 +230,9 @@ export default function SignInExperience() {
                   <AlertIcon>
                     <CircleCheckIcon />
                   </AlertIcon>
-                  <AlertTitle>Code sent</AlertTitle>
+                  <AlertTitle>Demo code</AlertTitle>
                   <AlertDescription>
-                    It may take a moment to arrive.
+                    Use 123456 to continue or 000000 to try an invalid code.
                   </AlertDescription>
                 </Alert>
               )}
@@ -276,9 +281,7 @@ export default function SignInExperience() {
                   <CircleCheckIcon />
                 </AlertIcon>
                 <AlertTitle>You&apos;re in</AlertTitle>
-                <AlertDescription>
-                  Signed in as {email}. You can continue to your dashboard.
-                </AlertDescription>
+                <AlertDescription>Signed in as {email}.</AlertDescription>
               </Alert>
               <Button
                 onPress={() => {

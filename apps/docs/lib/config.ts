@@ -1,6 +1,6 @@
 export const siteConfig = {
   description:
-    "The foundations for a clean, accessible and modern component library that is purpose built for React Native.",
+    "Copy React Native components into your project with the shadcn CLI and style them with Uniwind.",
   links: {
     docs: "/docs",
     github: "https://github.com/Liamandrew/tetra-ui",

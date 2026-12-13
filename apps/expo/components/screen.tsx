@@ -6,22 +6,10 @@ import {
 import { EllipsisVerticalIcon } from "@repo/tetra-ui/components/icons";
 import { useHeaderHeight as useHeaderHeightElements } from "expo-router/react-navigation";
 import { useRef } from "react";
-import { Platform, ScrollView, useWindowDimensions, View } from "react-native";
+import { Platform, useWindowDimensions, View } from "react-native";
 import { cn } from "@/lib/utils";
 
-export const ScreenScrollView = ({
-  contentContainerClassName,
-  ...props
-}: React.ComponentPropsWithRef<typeof ScrollView>) => {
-  return (
-    <ScrollView
-      className="bg-background-muted pb-4"
-      contentContainerClassName={cn("flex gap-4", contentContainerClassName)}
-      contentInsetAdjustmentBehavior="automatic"
-      {...props}
-    />
-  );
-};
+export { ScreenScrollView } from "./screen-scroll-view";
 
 export const ScreenHero = ({
   className,

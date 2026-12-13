@@ -1,4 +1,3 @@
-import { ActionInput } from "@repo/tetra-ui/components/action-input";
 import {
   Alert,
   AlertDescription,
@@ -14,15 +13,8 @@ import {
   BottomSheetTitle,
 } from "@repo/tetra-ui/components/bottom-sheet";
 import { Button, ButtonText } from "@repo/tetra-ui/components/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@repo/tetra-ui/components/card";
 import { Heading } from "@repo/tetra-ui/components/heading";
-import { CircleCheckIcon, InfoIcon } from "@repo/tetra-ui/components/icons";
+import { InfoIcon } from "@repo/tetra-ui/components/icons";
 import { Label } from "@repo/tetra-ui/components/label";
 import {
   NativeDateSelect,
@@ -48,10 +40,10 @@ import { Text } from "@repo/tetra-ui/components/text";
 import { TextareaInput } from "@repo/tetra-ui/components/textarea-input";
 import { toast } from "@repo/tetra-ui/components/toast";
 import { Stack as RouterStack } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { DemoHint } from "@/components/demo-hint";
-import { ScreenScrollView } from "@/components/screen";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
 
 const SEATING = [
   { label: "Indoor", value: "indoor" },
@@ -59,7 +51,7 @@ const SEATING = [
   { label: "Bar", value: "bar" },
 ];
 
-export default function BookingExperience() {
+export default function BookingBlock() {
   const [date, setDate] = useState(() => {
     const next = new Date();
     next.setDate(next.getDate() + 2);
@@ -74,25 +66,11 @@ export default function BookingExperience() {
   const [partySize, setPartySize] = useState(2);
   const [seating, setSeating] = useState("indoor");
   const [notes, setNotes] = useState("");
-  const [occasionOpen, setOccasionOpen] = useState(false);
-  const [occasion, setOccasion] = useState<string>();
-  const [showMissing, setShowMissing] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [occasion, setOccasion] = useState("None");
+  const [invalidDate, setInvalidDate] = useState(false);
 
-  const occasionLabel = useMemo(() => {
-    switch (occasion) {
-      case "birthday":
-        return "Birthday";
-      case "anniversary":
-        return "Anniversary";
-      case "business":
-        return "Business dinner";
-      case "none":
-        return "No special occasion";
-      default:
-        return;
-    }
-  }, [occasion]);
-
+  const guestLabel = partySize === 1 ? "1 guest" : `${partySize} guests`;
   const dateLabel = date.toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",
@@ -104,59 +82,59 @@ export default function BookingExperience() {
     minute: "2-digit",
   });
 
-  const confirm = () => {
-    if (!occasion) {
-      setShowMissing(true);
-      return;
-    }
+  const review = () => {
+    const reservation = new Date(date);
+    reservation.setHours(time.getHours(), time.getMinutes(), 0, 0);
+    const past = reservation.getTime() <= Date.now();
+    setInvalidDate(past);
+    setReviewOpen(!past);
+  };
 
-    setShowMissing(false);
+  const confirm = () => {
+    setReviewOpen(false);
     toast.success("Reservation requested", {
-      description: `${partySize} guests · ${dateLabel} at ${timeLabel} · ${occasionLabel}`,
+      description: `${guestLabel} · ${dateLabel} at ${timeLabel}`,
     });
   };
 
   return (
     <>
       <RouterStack.Screen options={{ headerTitle: "Booking" }} />
-      <ScreenScrollView contentContainerClassName="p-4 pb-8">
+      <ScreenScrollView
+        automaticallyAdjustKeyboardInsets
+        contentContainerClassName="p-4 pb-8"
+      >
         <Stack className="w-full" gap="lg">
           <Stack gap="xs">
-            <Heading level="2">Reserve a table</Heading>
+            <Heading level="2">Harbor Room</Heading>
             <Text className="text-muted-foreground">
-              Pick a date, time, and seating preference for Harbor Room.
+              Waterfront dining · 214 Pier Avenue
             </Text>
           </Stack>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Harbor Room</CardTitle>
-              <CardDescription>
-                Seasonal plates · waterfront · walk-ins welcome until 6pm
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Text className="text-muted-foreground text-sm">
-                214 Pier Avenue · Open Tue–Sun
-              </Text>
-            </CardContent>
-          </Card>
-
-          {showMissing ? (
+          {invalidDate ? (
             <Alert variant="warning">
               <AlertIcon>
                 <InfoIcon />
               </AlertIcon>
-              <AlertTitle>Occasion required</AlertTitle>
+              <AlertTitle>Choose a future time</AlertTitle>
               <AlertDescription>
-                Choose an occasion so the kitchen can prepare.
+                This time has passed. Change the date or time to continue.
               </AlertDescription>
             </Alert>
           ) : null}
 
           <Stack gap="xs">
             <Label>Date</Label>
-            <NativeDateSelect mode="date" onValueChange={setDate} value={date}>
+            <NativeDateSelect
+              minimumDate={new Date()}
+              mode="date"
+              onValueChange={(value) => {
+                setDate(value);
+                setInvalidDate(false);
+              }}
+              value={date}
+            >
               <NativeDateSelectTrigger asChild>
                 <NativeDateSelectInput placeholder="Pick a date" />
               </NativeDateSelectTrigger>
@@ -166,7 +144,14 @@ export default function BookingExperience() {
 
           <Stack gap="xs">
             <Label>Time</Label>
-            <NativeDateSelect mode="time" onValueChange={setTime} value={time}>
+            <NativeDateSelect
+              mode="time"
+              onValueChange={(value) => {
+                setTime(value);
+                setInvalidDate(false);
+              }}
+              value={time}
+            >
               <NativeDateSelectTrigger asChild>
                 <NativeDateSelectInput placeholder="Pick a time" />
               </NativeDateSelectTrigger>
@@ -177,9 +162,7 @@ export default function BookingExperience() {
           <Stack gap="sm">
             <Stack className="items-center justify-between" direction="row">
               <Label>Party size</Label>
-              <Text className="text-sm font-medium">
-                {Math.round(partySize)}
-              </Text>
+              <Text className="text-sm font-medium">{guestLabel}</Text>
             </Stack>
             <View className="h-10 justify-center">
               <Slider
@@ -207,36 +190,33 @@ export default function BookingExperience() {
 
           <Stack gap="xs">
             <Label>Occasion</Label>
-            <ActionInput
-              onPress={() => setOccasionOpen(true)}
-              placeholder="Select an occasion"
-              value={occasionLabel}
-            />
+            <NativeSelect onValueChange={setOccasion} value={occasion}>
+              <NativeSelectTrigger asChild>
+                <NativeSelectInput placeholder="Select an occasion" />
+              </NativeSelectTrigger>
+              <NativeSelectContent>
+                {["None", "Birthday", "Anniversary", "Business dinner"].map(
+                  (label) => (
+                    <NativeSelectItem key={label} label={label} value={label} />
+                  )
+                )}
+              </NativeSelectContent>
+            </NativeSelect>
           </Stack>
 
           <Stack gap="xs">
             <Label>Notes</Label>
             <TextareaInput
+              maxLength={160}
               onChangeText={setNotes}
               placeholder="Allergies, high chair, or timing requests"
               value={notes}
             />
           </Stack>
 
-          <Alert variant="info">
-            <AlertIcon>
-              <CircleCheckIcon />
-            </AlertIcon>
-            <AlertTitle>Hold for 15 minutes</AlertTitle>
-            <AlertDescription>
-              We&apos;ll hold your table while you make your way over. No
-              payment required today.
-            </AlertDescription>
-          </Alert>
-
           <Stack className="items-center" direction="row" gap="sm">
-            <Button className="flex-1" onPress={confirm}>
-              <ButtonText>Request reservation</ButtonText>
+            <Button className="flex-1" onPress={review}>
+              <ButtonText>Review reservation</ButtonText>
             </Button>
             <DemoHint>
               Confirming shows a success toast — nothing is sent to a server.
@@ -245,44 +225,32 @@ export default function BookingExperience() {
         </Stack>
       </ScreenScrollView>
 
-      <BottomSheet onOpenChange={setOccasionOpen} open={occasionOpen}>
+      <BottomSheet onOpenChange={setReviewOpen} open={reviewOpen}>
         <BottomSheetContent>
           <BottomSheetHeader>
-            <BottomSheetTitle>Occasion</BottomSheetTitle>
+            <BottomSheetTitle>Review reservation</BottomSheetTitle>
           </BottomSheetHeader>
           <BottomSheetBody className="gap-3 pb-2">
-            <Text className="text-muted-foreground text-sm">
-              Helps the team prep the right table setup.
+            <Text className="font-semibold">Harbor Room</Text>
+            <Text>
+              {dateLabel} at {timeLabel}
             </Text>
-            <NativeSelect
-              onValueChange={(value) => {
-                setOccasion(value);
-                setShowMissing(false);
-              }}
-              value={occasion || "none"}
-            >
-              <NativeSelectTrigger asChild>
-                <NativeSelectInput placeholder="Select an occasion" />
-              </NativeSelectTrigger>
-              <NativeSelectContent>
-                <NativeSelectItem label="Birthday" value="birthday" />
-                <NativeSelectItem label="Anniversary" value="anniversary" />
-                <NativeSelectItem label="Business dinner" value="business" />
-                <NativeSelectItem label="No special occasion" value="none" />
-              </NativeSelectContent>
-            </NativeSelect>
+            <Text>
+              {guestLabel} ·{" "}
+              {SEATING.find((item) => item.value === seating)?.label}
+            </Text>
+            {occasion !== "None" && <Text>{occasion}</Text>}
+            {notes.trim().length > 0 && <Text>{notes.trim()}</Text>}
+            <Text className="text-muted-foreground text-sm">
+              This demo won’t send a booking to the restaurant.
+            </Text>
           </BottomSheetBody>
           <BottomSheetFooter>
-            <Button
-              onPress={() => {
-                if (!occasion) {
-                  setOccasion("none");
-                }
-                setOccasionOpen(false);
-                setShowMissing(false);
-              }}
-            >
-              <ButtonText>Done</ButtonText>
+            <Button onPress={confirm}>
+              <ButtonText>Confirm reservation</ButtonText>
+            </Button>
+            <Button onPress={() => setReviewOpen(false)} variant="ghost">
+              <ButtonText>Edit details</ButtonText>
             </Button>
           </BottomSheetFooter>
         </BottomSheetContent>

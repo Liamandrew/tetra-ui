@@ -7,7 +7,11 @@ import type { MDXComponents } from "mdx/types";
 import { CodeBlock } from "@/components/code-block";
 import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper";
 import { CodeTabs } from "@/components/code-tabs";
-import { ComponentPreview } from "@/components/component-preview";
+import {
+  BlockPreview,
+  BlocksList,
+  ComponentPreview,
+} from "@/components/component-preview";
 import { ComponentSource } from "@/components/component-source";
 import { ComponentsList } from "@/components/components-list";
 import { DocsIntroActions } from "@/components/docs-intro-actions";
@@ -18,6 +22,8 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     ...defaultMdxComponents,
     ...components,
     ...TabsComponents,
+    BlockPreview,
+    BlocksList,
     Button,
     CodeBlock,
     CodeCollapsibleWrapper,

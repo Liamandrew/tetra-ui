@@ -1,3 +1,4 @@
+import { blocks, componentTitle } from "@/catalog";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "@repo/tetra-ui/globals.css";
 import { ThemeProvider } from "@repo/tetra-ui/components/theme";
@@ -6,6 +7,7 @@ import { Stack } from "expo-router";
 import {
   DarkTheme,
   DefaultTheme,
+  getFocusedRouteNameFromRoute,
   ThemeProvider as NavigationThemeProvider,
 } from "expo-router/react-navigation";
 import { configureReanimatedLogger } from "react-native-reanimated";
@@ -13,7 +15,7 @@ import { SafeAreaListener } from "react-native-safe-area-context";
 import { Uniwind, useUniwind } from "uniwind";
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
+  // Keep a route back to the catalog when opening a deep link.
   anchor: "index",
 };
 
@@ -31,11 +33,29 @@ export default function RootLayout() {
         >
           <Stack
             screenOptions={{
+              headerBackButtonDisplayMode: "minimal",
               headerRight: ThemeToggle,
-              headerTitle: "",
             }}
           >
-            <Stack.Screen name="index" />
+            <Stack.Screen name="index" options={{ title: "tetra-ui" }} />
+            <Stack.Screen
+              name="components"
+              options={({ route }) => ({
+                title: componentTitle(
+                  getFocusedRouteNameFromRoute(route) ?? "Components"
+                ),
+              })}
+            />
+            <Stack.Screen
+              name="blocks"
+              options={({ route }) => ({
+                title:
+                  blocks.find(
+                    (block) =>
+                      block.name === getFocusedRouteNameFromRoute(route)
+                  )?.title ?? "Blocks",
+              })}
+            />
           </Stack>
           <Toaster />
         </SafeAreaListener>

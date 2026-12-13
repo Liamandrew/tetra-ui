@@ -14,9 +14,7 @@ describe("resolveMarkdown", () => {
   it("serves homepage markdown for the site root", () => {
     const result = resolveMarkdown("/");
     assert.equal(result.status, 200);
-    assert.ok(
-      result.body.startsWith("# Delightful Components for React Native")
-    );
+    assert.ok(result.body.startsWith("# React Native components"));
   });
 
   it("serves docs markdown from MDX sources", () => {

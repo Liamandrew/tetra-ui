@@ -1,43 +1,45 @@
-import { buttonVariants } from "@repo/shadcn-ui/components/button";
+import { Button } from "@repo/shadcn-ui/components/button";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PhoneShowcase } from "@/components/marketing";
+import { PhoneShowcase } from "@/components/marketing/phone-showcase";
 import { homePage } from "@/lib/site-content";
 
 export const metadata: Metadata = {
-  alternates: {
-    canonical: "/",
-  },
+  alternates: { canonical: "/" },
   description: homePage.description,
 };
 
 export default function HomePage() {
   return (
-    <div className="flex flex-1 flex-col pt-10 pb-6 md:pt-14">
-      <div className="container mx-auto flex flex-col items-center gap-4 px-4 text-center">
-        <div className="flex flex-col items-center justify-center gap-2.5">
-          <h1 className="text-4xl leading-tight font-bold tracking-tight text-balance">
-            {homePage.title}
-          </h1>
-          <p className="text-muted-foreground max-w-4xl text-balance">
-            {homePage.description}
-          </p>
-        </div>
-        <div className="flex items-center justify-center gap-2">
-          <Link className={buttonVariants()} href="/docs">
-            Get Started
-          </Link>
-          <Link
-            className={buttonVariants({ variant: "ghost" })}
-            href="/docs/components"
+    <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 py-12 md:grid-cols-[1.15fr_1fr] md:gap-6 md:px-10 md:py-14">
+      <div className="home-intro">
+        <h1 className="text-[clamp(2.5rem,12vw,4rem)] leading-[1.02] font-semibold tracking-[-0.055em] text-balance md:text-[clamp(3.25rem,6.4vw,5.5rem)]">
+          {homePage.title}
+        </h1>
+        <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-pretty md:text-xl">
+          {homePage.description}
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-medium">
+          <Button
+            asChild
+            className="h-12 rounded-full text-base shadow-none"
+            size="lg"
           >
-            Browse Components
-          </Link>
+            <Link href="/docs/installation">Get started</Link>
+          </Button>
+          <Button
+            asChild
+            className="h-12 gap-1.5 text-base has-[>svg]:px-0"
+            variant="link"
+          >
+            <Link href="/docs/components">
+              Components <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
       </div>
-      <div className="mt-10 w-full md:mt-12">
-        <PhoneShowcase />
-      </div>
-    </div>
+      <PhoneShowcase />
+    </main>
   );
 }

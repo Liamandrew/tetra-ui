@@ -5,10 +5,13 @@
     "---Getting Started---",
     "(getting-started)/index",
     "(getting-started)/installation",
-    "(getting-started)/monorepo",
     "(getting-started)/changelog",
     "[llms.txt](/llms.txt)",
+    "---Blocks---",
+    "[All blocks](/docs/blocks)",
+    "...blocks",
     "---Components---",
+    "[All components](/docs/components)",
     "...components"
   ]
 }

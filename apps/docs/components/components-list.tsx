@@ -1,24 +1,61 @@
+"use client";
+
 import Link from "next/link";
-import { registry } from "@/lib/registry";
+import { useState } from "react";
+import {
+  componentGroups,
+  componentTitle,
+  filterComponents,
+} from "../../expo/catalog";
+
+const groups = {
+  ...componentGroups,
+  Foundations: ["icons", "input", "portal", "slot", "stack", "text"],
+};
 
 export function ComponentsList() {
+  const [query, setQuery] = useState("");
+  const results = filterComponents(groups, query);
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-x-8 lg:gap-x-16 lg:gap-y-6 xl:gap-x-20">
-      {Object.values(registry).map((item) => {
-        if (item.type !== "registry:ui") {
-          return null;
-        }
-
-        return (
-          <Link
-            className="inline-flex items-center gap-2 text-lg font-medium underline-offset-4 hover:underline md:text-base"
-            href={`components/${item.name}`}
-            key={item.name}
+    <div className="not-prose space-y-8">
+      <input
+        aria-label="Filter components"
+        className="bg-fd-secondary placeholder:text-fd-muted-foreground w-full rounded-xl px-4 py-3 text-base"
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Filter components…"
+        type="search"
+        value={query}
+      />
+      {results.map(({ group, names }) => (
+        <section className="space-y-2" key={group}>
+          <h2 className="text-fd-muted-foreground text-sm font-medium">
+            {group}
+          </h2>
+          <div className="-mx-2 grid grid-cols-2 gap-x-3 sm:grid-cols-3">
+            {names.map((name) => (
+              <Link
+                className="hover:bg-fd-muted focus-visible:bg-fd-muted rounded-lg px-2 py-2.5 font-medium"
+                href={`/docs/components/${name}`}
+                key={name}
+              >
+                {componentTitle(name)}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+      {!results.length && (
+        <p role="status">
+          No matching components.{" "}
+          <button
+            className="cursor-pointer underline"
+            onClick={() => setQuery("")}
+            type="button"
           >
-            {item.title}
-          </Link>
-        );
-      })}
+            Clear filter
+          </button>
+        </p>
+      )}
     </div>
   );
 }

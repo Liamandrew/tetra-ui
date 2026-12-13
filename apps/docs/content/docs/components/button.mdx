@@ -1,6 +1,6 @@
 ---
 title: Button
-description: A component to display a button and allows a user to trigger an action.
+description: Trigger an action with a text or icon button. Show a spinner while the action runs.
 ---
 
 <ComponentPreview name="button" type="png" />
@@ -45,7 +45,7 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 
 ```tsx
 <Button>
-  <ButtonText>Button</ButtonText>
+  <ButtonText>Save changes</ButtonText>
 </Button>
 ```
 
@@ -73,7 +73,7 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 Use `size="icon"`, `size="icon-sm"`, or `size="icon-lg"` with `ButtonIcon` for icon-only buttons:
 
 ```tsx
-<Button size="icon" variant="outline">
+<Button accessibilityLabel="Next" size="icon" variant="outline">
   <ButtonIcon>
     <ChevronRightIcon />
   </ButtonIcon>

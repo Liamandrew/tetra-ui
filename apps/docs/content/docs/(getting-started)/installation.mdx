@@ -1,11 +1,11 @@
 ---
 title: Installation
-description: How to install and get started with tetra-ui in your app
+description: Set up Uniwind, theme tokens and the shadcn CLI in a React Native project.
 ---
 
 ### Add Uniwind to your project
 
-The components in this library are styled with Uniwind - a performance focused Tailwind bindings for React Native.
+Start with React 19 and the React Native New Architecture. Uniwind lets you style native views with Tailwind classes.
 
 [Follow the installation guide for Uniwind here.](https://docs.uniwind.dev/)
 
@@ -16,7 +16,7 @@ The components in this library are styled with Uniwind - a performance focused T
 npm install class-variance-authority cn
 ```
 
-### Configure Typescript path aliases
+### Configure TypeScript path aliases
 
 ```json title="tsconfig.json"
 {
@@ -198,4 +198,12 @@ export function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
 
 Learn more about the `components.json` file and how to configure it [here](https://ui.shadcn.com/docs/components-json).
 
-Now you can start adding components to your app!
+### Add your first component
+
+Set `tailwind.css` to the path of your Uniwind stylesheet. From your app directory, run the following command.
+
+```package-install
+npx shadcn@latest add @tetra-ui/button
+```
+
+Open [Button](/docs/components/button) for usage examples or browse [Blocks](/docs/blocks) to see how components fit together.

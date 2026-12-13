@@ -50,7 +50,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Uniwind, useUniwind } from "uniwind";
 import { DemoHint } from "@/components/demo-hint";
-import { ScreenScrollView } from "@/components/screen";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
 
 const LANGUAGES = [
   { label: "English", value: "en" },
@@ -60,7 +60,7 @@ const LANGUAGES = [
   { label: "日本語", value: "ja" },
 ];
 
-export default function SettingsExperience() {
+export default function SettingsBlock() {
   const { theme } = useUniwind();
   const [pushEnabled, setPushEnabled] = useState(true);
   const [emailEnabled, setEmailEnabled] = useState(false);

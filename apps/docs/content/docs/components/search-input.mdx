@@ -1,6 +1,6 @@
 ---
 title: Search Input
-description: An input component that allows users to search for content.
+description: Filter a list as someone types in a search field.
 ---
 
 <ComponentPreview name="search-input" type="png" />
@@ -44,7 +44,7 @@ import { SearchInput } from "@/components/ui/search-input";
 ```
 
 ```tsx
-<SearchInput placeholder="Search..." />
+<SearchInput accessibilityLabel="City or country" placeholder="Search cities or countries" />
 ```
 
 A search icon is rendered automatically on the leading edge.
@@ -59,7 +59,7 @@ import { XIcon } from "@/components/ui/icons";
 
 <SearchInput placeholder="Search..." value={query} onChangeText={setQuery}>
   <InputAddon align="inline-end">
-    <InputAddonButton size="icon" variant="ghost" onPress={() => setQuery("")}>
+    <InputAddonButton accessibilityLabel="Clear search" size="icon" variant="ghost" onPress={() => setQuery("")}>
       <InputAddonButtonIcon>
         <XIcon />
       </InputAddonButtonIcon>

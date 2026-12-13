@@ -1,10 +1,10 @@
 import { AlertPreview } from "@/components/previews";
-import { ScreenHero } from "@/components/screen";
+import { ScreenScrollView } from "@/components/screen";
 
 export default function AlertScreen() {
   return (
-    <ScreenHero className="bg-background">
+    <ScreenScrollView className="bg-background" contentContainerClassName="p-4">
       <AlertPreview />
-    </ScreenHero>
+    </ScreenScrollView>
   );
 }

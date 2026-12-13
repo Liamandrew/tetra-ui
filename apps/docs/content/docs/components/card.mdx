@@ -1,6 +1,6 @@
 ---
 title: Card
-description: Displays a card with a header, content, and footer.
+description: Group related details and actions in a single surface.
 ---
 
 <ComponentPreview name="card" type="png" />
@@ -39,7 +39,11 @@ npx shadcn@latest add @tetra-ui/card
 
 ## Usage
 
+Use a header for the event name, content for the guest count and a footer for the action. Open **Code** above for the full RSVP example with an avatar group.
+
 ```tsx
+import { useState } from "react";
+import { Button, ButtonText } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -48,70 +52,28 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-```
+import { Text } from "@/components/ui/text";
 
-```tsx
-<Card>
-  <CardHeader>
-    <CardTitle>Card Title</CardTitle>
-    <CardDescription>Card Description</CardDescription>
-  </CardHeader>
-  <CardContent>
-    <Text>Card Content</Text>
-  </CardContent>
-  <CardFooter>
-    <Text>Card Footer</Text>
-  </CardFooter>
-</Card>
-```
+export function EventCard() {
+  const [going, setGoing] = useState(false);
 
-## With form fields
-
-Cards work well as containers for grouped form content. Combine with `Field` and input components:
-
-```tsx
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Field, FieldControl, FieldLabel } from "@/components/ui/form";
-import { PasswordInput } from "@/components/ui/password-input";
-import { Stack } from "@/components/ui/stack";
-import { TextInput } from "@/components/ui/text-input";
-```
-
-```tsx
-<Card>
-  <CardHeader>
-    <CardTitle>Welcome back</CardTitle>
-    <CardDescription>Login to your account to continue</CardDescription>
-  </CardHeader>
-  <CardContent>
-    <Stack gap="md">
-      <Field>
-        <FieldLabel>Username</FieldLabel>
-        <FieldControl>
-          <TextInput placeholder="Enter your username" />
-        </FieldControl>
-      </Field>
-      <Field>
-        <FieldLabel>Password</FieldLabel>
-        <FieldControl>
-          <PasswordInput placeholder="Enter your password" />
-        </FieldControl>
-      </Field>
-    </Stack>
-  </CardContent>
-  <CardFooter className="gap-2">
-    <Button>Login</Button>
-    <Button variant="ghost">Sign Up</Button>
-  </CardFooter>
-</Card>
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Design picnic</CardTitle>
+        <CardDescription>Saturday, 12:30 pm · Botanic Gardens</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Text>{going ? "You and 8 others" : "8 people going"}</Text>
+      </CardContent>
+      <CardFooter>
+        <Button onPress={() => setGoing(!going)}>
+          <ButtonText>{going ? "Cancel RSVP" : "Join picnic"}</ButtonText>
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
 ```
 
 ## API Reference

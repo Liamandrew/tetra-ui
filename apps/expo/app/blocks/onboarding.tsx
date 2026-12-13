@@ -45,11 +45,11 @@ import { Stack as RouterStack } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { ScreenScrollView } from "@/components/screen";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
 
 const profileSchema = z.object({
   bio: z.string().max(160, "Keep it under 160 characters").optional(),
-  name: z.string().min(2, "Enter your name"),
+  name: z.string().trim().min(2, "Enter your name"),
 });
 
 type ProfileValues = z.infer<typeof profileSchema>;
@@ -67,7 +67,7 @@ const STEP_LABEL: Record<number, string> = {
   3: "Choose a plan",
 };
 
-export default function OnboardingExperience() {
+export default function OnboardingBlock() {
   const [step, setStep] = useState(1);
   const [role, setRole] = useState("engineer");
   const [birthday, setBirthday] = useState(new Date(1994, 5, 15));
@@ -83,7 +83,8 @@ export default function OnboardingExperience() {
     resolver: zodResolver(profileSchema),
   });
 
-  const initials = profile.name
+  const initials = form
+    .watch("name")
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
@@ -108,7 +109,7 @@ export default function OnboardingExperience() {
       <RouterStack.Screen options={{ headerTitle: "Onboarding" }} />
       <ScreenScrollView contentContainerClassName="p-4 pb-8">
         <Stack className="w-full" gap="lg">
-          <Progress max={3} value={step} variant="steps">
+          <Progress className="flex-row" max={3} value={step} variant="steps">
             <ProgressLabel>{STEP_LABEL[step]}</ProgressLabel>
             <ProgressValue />
           </Progress>
@@ -122,7 +123,7 @@ export default function OnboardingExperience() {
                 <Stack className="items-center" gap="xs">
                   <Heading level="2">Create your profile</Heading>
                   <Text className="text-muted-foreground text-center">
-                    Tell us who you are so we can personalize the experience.
+                    Your name and bio appear on your public profile.
                   </Text>
                 </Stack>
               </Stack>

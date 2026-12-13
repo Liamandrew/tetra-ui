@@ -23,7 +23,7 @@ export const homePage: SitePageContent = {
   description: siteConfig.description,
   path: "/",
   sections: [],
-  title: "Delightful Components for React Native",
+  title: "React Native components",
 };
 
 export const notFoundPage: SitePageContent = {

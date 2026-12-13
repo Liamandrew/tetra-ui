@@ -3,10 +3,11 @@ import { describe, it } from "node:test";
 import { homePage, markdownFromPage, notFoundPage } from "./site-content";
 
 describe("homepage content", () => {
-  it("keeps the original hero title and description", () => {
+  it("includes the homepage title and CLI workflow", () => {
     const markdown = markdownFromPage(homePage);
-    assert.ok(markdown.startsWith("# Delightful Components for React Native"));
+    assert.ok(markdown.startsWith("# React Native components"));
     assert.ok(homePage.description.includes("React Native"));
+    assert.ok(homePage.description.includes("shadcn CLI"));
   });
 });
 

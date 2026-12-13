@@ -1,52 +1,26 @@
-import { XIcon } from "@repo/tetra-ui/components/icons";
-import {
-  InputAddon,
-  InputAddonButton,
-  InputAddonButtonIcon,
-} from "@repo/tetra-ui/components/input";
-import { SearchInput } from "@repo/tetra-ui/components/search-input";
 import { useState } from "react";
 import {
   ComponentBehaviourSheet,
   ComponentBehaviourSwitch,
 } from "@/components/component-behaviour";
-import { ScreenHero } from "@/components/screen";
+import { SearchInputPreview } from "@/components/previews";
+import { ScreenScrollView } from "@/components/screen";
 
 export default function SearchInputScreen() {
-  const [showDisabled, setShowDisabled] = useState(false);
-  const [searchValue, setSearchValue] = useState("");
-
+  const [disabled, setDisabled] = useState(false);
   return (
-    <ScreenHero className="bg-background">
-      <SearchInput
-        disabled={showDisabled}
-        onChangeText={setSearchValue}
-        placeholder="Search..."
-        value={searchValue}
+    <>
+      <ScreenScrollView
+        contentContainerClassName="p-4"
+        keyboardShouldPersistTaps="handled"
       >
-        {searchValue ? (
-          <InputAddon align="inline-end">
-            <InputAddonButton
-              className="size-7"
-              onPress={() => setSearchValue("")}
-              variant="link"
-            >
-              <InputAddonButtonIcon>
-                <XIcon />
-              </InputAddonButtonIcon>
-            </InputAddonButton>
-          </InputAddon>
-        ) : null}
-      </SearchInput>
-
+        <SearchInputPreview disabled={disabled} />
+      </ScreenScrollView>
       <ComponentBehaviourSheet>
-        <ComponentBehaviourSwitch
-          onValueChange={setShowDisabled}
-          value={showDisabled}
-        >
-          Show Disabled
+        <ComponentBehaviourSwitch onValueChange={setDisabled} value={disabled}>
+          Disabled
         </ComponentBehaviourSwitch>
       </ComponentBehaviourSheet>
-    </ScreenHero>
+    </>
   );
 }

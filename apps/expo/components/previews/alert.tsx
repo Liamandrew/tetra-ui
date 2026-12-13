@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Alert,
   AlertAction,
@@ -5,7 +6,7 @@ import {
   AlertIcon,
   AlertTitle,
 } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonText } from "@/components/ui/button";
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -15,16 +16,16 @@ import {
 import { Stack } from "@/components/ui/stack";
 
 export function AlertPreview() {
+  const [offline, setOffline] = useState(true);
   return (
     <Stack className="w-full" gap="md">
       <Alert variant="success">
         <AlertIcon>
           <CircleCheckIcon />
         </AlertIcon>
-        <AlertTitle>Account updated successfully</AlertTitle>
+        <AlertTitle>Profile saved</AlertTitle>
         <AlertDescription>
-          Your profile information has been saved. Changes will be reflected
-          immediately.
+          Your new display name is visible to the team.
         </AlertDescription>
       </Alert>
 
@@ -32,10 +33,9 @@ export function AlertPreview() {
         <AlertIcon>
           <CircleAlertIcon />
         </AlertIcon>
-        <AlertTitle>Payment failed</AlertTitle>
+        <AlertTitle>Card declined</AlertTitle>
         <AlertDescription>
-          Your payment could not be processed. Please check your payment method
-          and try again.
+          Try another card or contact your bank.
         </AlertDescription>
       </Alert>
 
@@ -45,7 +45,7 @@ export function AlertPreview() {
         </AlertIcon>
         <AlertTitle>Storage almost full</AlertTitle>
         <AlertDescription>
-          You have used 90% of your storage. Free up space or upgrade your plan.
+          You have 1 GB left on your 10 GB plan.
         </AlertDescription>
       </Alert>
 
@@ -53,23 +53,27 @@ export function AlertPreview() {
         <AlertIcon>
           <InfoIcon />
         </AlertIcon>
-        <AlertTitle>New features available</AlertTitle>
-        <AlertDescription>
-          Check out the latest updates in your account settings.
-        </AlertDescription>
+        <AlertTitle>Maintenance tonight</AlertTitle>
+        <AlertDescription>Sync will pause from 9 to 10 pm.</AlertDescription>
       </Alert>
 
       <Alert>
         <AlertIcon>
           <InfoIcon />
         </AlertIcon>
-        <AlertTitle>Dark mode is now available</AlertTitle>
+        <AlertTitle>{offline ? "Offline mode" : "Back online"}</AlertTitle>
         <AlertDescription>
-          Enable it under your profile settings to get started.
+          {offline
+            ? "Edits are stored on this device."
+            : "All changes are synced."}
         </AlertDescription>
         <AlertAction>
-          <Button className="w-fit" size="sm" variant="outline">
-            Enable
+          <Button
+            onPress={() => setOffline(!offline)}
+            size="sm"
+            variant="outline"
+          >
+            <ButtonText>{offline ? "Reconnect" : "Go offline"}</ButtonText>
           </Button>
         </AlertAction>
       </Alert>

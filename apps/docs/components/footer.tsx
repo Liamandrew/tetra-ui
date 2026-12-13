@@ -1,22 +1,31 @@
-import { buttonVariants } from "@repo/shadcn-ui/components/button";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { siteConfig } from "@/lib/config";
 
-export const Footer = () => {
+export function Footer() {
   return (
-    <footer className="container mx-auto flex items-center justify-center px-4 py-8">
-      <span className="text-muted-foreground text-sm">
+    <footer className="text-muted-foreground mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-4 px-6 py-7 text-sm md:px-10">
+      <span>
         Built by{" "}
         <a
-          className={buttonVariants({
-            className: "w-0 p-0",
-            variant: "link",
-          })}
+          className="text-foreground font-medium hover:underline"
           href={siteConfig.links.twitter}
         >
-          Liam
-        </a>{" "}
-        for the community.
+          Liam Andrew
+        </a>
       </span>
+      <div className="flex gap-5">
+        <Link className="hover:underline" href="/docs/blocks">
+          All blocks
+        </Link>
+        <a
+          className="inline-flex items-center gap-1 hover:underline"
+          href={`${siteConfig.links.github}/tree/main/apps/expo`}
+        >
+          Expo source
+          <ArrowUpRight aria-hidden="true" className="size-3.5" />
+        </a>
+      </div>
     </footer>
   );
-};
+}

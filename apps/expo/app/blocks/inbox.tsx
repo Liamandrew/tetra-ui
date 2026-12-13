@@ -1,15 +1,6 @@
 import { Avatar, AvatarFallback } from "@repo/tetra-ui/components/avatar";
 import { Badge, BadgeText } from "@repo/tetra-ui/components/badge";
 import {
-  BottomSheet,
-  BottomSheetBody,
-  BottomSheetContent,
-  BottomSheetFooter,
-  BottomSheetHeader,
-  BottomSheetTitle,
-  BottomSheetTrigger,
-} from "@repo/tetra-ui/components/bottom-sheet";
-import {
   Button,
   ButtonIcon,
   ButtonText,
@@ -60,7 +51,7 @@ import { toast } from "@repo/tetra-ui/components/toast";
 import { Stack as RouterStack } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Platform, View } from "react-native";
-import { ScreenScrollView } from "@/components/screen";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
 
 type Message = {
   id: string;
@@ -76,9 +67,8 @@ const INITIAL_MESSAGES: Message[] = [
     from: "Maya Chen",
     id: "1",
     initials: "MC",
-    preview:
-      "The new experiences section looks polished — shipping notes attached.",
-    subject: "tetra-ui experiences review",
+    preview: "The new screens are ready. Can you take a look before Friday?",
+    subject: "Review the new blocks",
     unread: true,
   },
   {
@@ -119,12 +109,11 @@ type Filter = "all" | "unread";
 
 const SKELETON_ROWS = ["a", "b", "c", "d"] as const;
 
-export default function InboxExperience() {
+export default function InboxBlock() {
   const [loading, setLoading] = useState(true);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
     const timeout = setTimeout(() => setLoading(false), 700);
@@ -187,67 +176,27 @@ export default function InboxExperience() {
       <ScreenScrollView contentContainerClassName="pb-8">
         <Stack className="w-full" gap="md">
           <Stack className="px-4 pt-2" gap="md">
-            <Stack className="items-center" direction="row" gap="sm">
-              <SearchInput
-                className="flex-1"
-                onChangeText={setQuery}
-                placeholder="Search messages"
-                value={query}
-              >
-                {query ? (
-                  <InputAddon align="inline-end">
-                    <InputAddonButton
-                      className="size-7"
-                      onPress={() => setQuery("")}
-                      variant="link"
-                    >
-                      <InputAddonButtonIcon>
-                        <XIcon />
-                      </InputAddonButtonIcon>
-                    </InputAddonButton>
-                  </InputAddon>
-                ) : null}
-              </SearchInput>
-
-              <BottomSheet onOpenChange={setFiltersOpen} open={filtersOpen}>
-                <BottomSheetTrigger asChild>
-                  <Button size="icon" variant="outline">
-                    <ButtonIcon>
-                      <EllipsisVerticalIcon />
-                    </ButtonIcon>
-                  </Button>
-                </BottomSheetTrigger>
-                <BottomSheetContent>
-                  <BottomSheetHeader>
-                    <BottomSheetTitle>Inbox filters</BottomSheetTitle>
-                  </BottomSheetHeader>
-                  <BottomSheetBody className="gap-3 pb-2">
-                    <Text className="text-muted-foreground text-sm">
-                      Narrow the list without leaving your inbox.
-                    </Text>
-                    <Stack direction="row" gap="sm">
-                      <Chip
-                        onPress={() => setFilter("all")}
-                        variant={filter === "all" ? "default" : "outline"}
-                      >
-                        <ChipText>All</ChipText>
-                      </Chip>
-                      <Chip
-                        onPress={() => setFilter("unread")}
-                        variant={filter === "unread" ? "default" : "outline"}
-                      >
-                        <ChipText>Unread</ChipText>
-                      </Chip>
-                    </Stack>
-                  </BottomSheetBody>
-                  <BottomSheetFooter>
-                    <Button onPress={() => setFiltersOpen(false)}>
-                      <ButtonText>Done</ButtonText>
-                    </Button>
-                  </BottomSheetFooter>
-                </BottomSheetContent>
-              </BottomSheet>
-            </Stack>
+            <SearchInput
+              accessibilityLabel="Search messages"
+              onChangeText={setQuery}
+              placeholder="Search messages"
+              value={query}
+            >
+              {query ? (
+                <InputAddon align="inline-end">
+                  <InputAddonButton
+                    accessibilityLabel="Clear search"
+                    className="size-7"
+                    onPress={() => setQuery("")}
+                    variant="link"
+                  >
+                    <InputAddonButtonIcon>
+                      <XIcon />
+                    </InputAddonButtonIcon>
+                  </InputAddonButton>
+                </InputAddon>
+              ) : null}
+            </SearchInput>
 
             <Stack direction="row" gap="sm">
               <Chip
@@ -300,18 +249,25 @@ export default function InboxExperience() {
                   </EmptyMedia>
                   <EmptyTitle>No messages</EmptyTitle>
                   <EmptyDescription>
-                    Try a different search or clear the unread filter.
+                    {messages.length
+                      ? "Try a different search or clear the unread filter."
+                      : "You’ve cleared your inbox."}
                   </EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
                   <Button
                     onPress={() => {
+                      if (!messages.length) {
+                        setMessages(INITIAL_MESSAGES);
+                      }
                       setQuery("");
                       setFilter("all");
                     }}
                     size="sm"
                   >
-                    <ButtonText>Reset filters</ButtonText>
+                    <ButtonText>
+                      {messages.length ? "Reset filters" : "Restore messages"}
+                    </ButtonText>
                   </Button>
                 </EmptyContent>
               </Empty>
@@ -347,7 +303,11 @@ export default function InboxExperience() {
                           </Text>
                           <Menu>
                             <MenuTrigger>
-                              <Button size="icon-sm" variant="ghost">
+                              <Button
+                                accessibilityLabel={`Actions for ${message.from}`}
+                                size="icon-sm"
+                                variant="ghost"
+                              >
                                 <ButtonIcon>
                                   <EllipsisVerticalIcon />
                                 </ButtonIcon>

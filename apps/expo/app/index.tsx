@@ -1,4 +1,22 @@
-import { ChevronRightIcon } from "@repo/tetra-ui/components/icons";
+import { router } from "expo-router";
+import { useState } from "react";
+import {
+  blocks,
+  componentGroups,
+  componentTitle,
+  filterComponents,
+} from "@/catalog";
+import { ScreenScrollView } from "@/components/screen";
+import { Button, ButtonText } from "@/components/ui/button";
+import {
+  BellIcon,
+  BookOpenIcon,
+  CalendarPlusIcon,
+  ChevronRightIcon,
+  MailIcon,
+  PlusIcon,
+  ShieldIcon,
+} from "@/components/ui/icons";
 import {
   InlineList,
   InlineListItem,
@@ -6,123 +24,118 @@ import {
   InlineListItemAddonIcon,
   InlineListItemDescription,
   InlineListItemTitle,
-} from "@repo/tetra-ui/components/inline-list";
-import { type Href, router } from "expo-router";
-import { ScreenScrollView } from "@/components/screen";
+} from "@/components/ui/inline-list";
+import { SearchInput } from "@/components/ui/search-input";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+} from "@/components/ui/segmented-control";
+import { Stack } from "@/components/ui/stack";
+import { Text } from "@/components/ui/text";
+
+const blockIcons = {
+  booking: CalendarPlusIcon,
+  discover: BookOpenIcon,
+  inbox: MailIcon,
+  onboarding: PlusIcon,
+  settings: BellIcon,
+  "sign-in": ShieldIcon,
+};
 
 export default function Index() {
+  const [section, setSection] = useState("Components");
+  const [query, setQuery] = useState("");
+  const term = query.toLowerCase().trim().replaceAll("-", " ");
+  const matches = (text: string) => text.toLowerCase().includes(term);
+  const results = filterComponents(componentGroups, term);
+  const screens = blocks.filter(
+    (block) => matches(block.title) || matches(block.description)
+  );
+  const showBlocks = Boolean(term) || section === "Blocks";
+  const showComponents = Boolean(term) || section === "Components";
+
   return (
-    <ScreenScrollView contentContainerClassName="p-4">
-      <InlineList title="Experiences">
-        {EXPERIENCES.map((experience) => (
-          <InlineListItem
-            key={experience.title}
-            onPress={() => router.push(experience.href)}
-          >
-            <InlineListItemTitle>{experience.title}</InlineListItemTitle>
-            <InlineListItemDescription>
-              {experience.description}
-            </InlineListItemDescription>
-            <InlineListItemAddon align="inline-end">
-              <InlineListItemAddonIcon>
-                <ChevronRightIcon />
-              </InlineListItemAddonIcon>
-            </InlineListItemAddon>
-          </InlineListItem>
-        ))}
-      </InlineList>
-      <InlineList title="Components">
-        {COMPONENTS.map((component) => (
-          <InlineListItem
-            key={component.title}
-            onPress={() => router.push(component.href)}
-          >
-            <InlineListItemTitle>{component.title}</InlineListItemTitle>
-            <InlineListItemAddon align="inline-end">
-              <InlineListItemAddonIcon>
-                <ChevronRightIcon />
-              </InlineListItemAddonIcon>
-            </InlineListItemAddon>
-          </InlineListItem>
-        ))}
-      </InlineList>
+    <ScreenScrollView
+      contentContainerClassName="p-4 pb-10"
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
+    >
+      <SearchInput
+        accessibilityLabel="Search components and blocks"
+        autoCapitalize="none"
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+        onChangeText={setQuery}
+        placeholder="Search components and blocks"
+        value={query}
+      />
+      {!term && (
+        <SegmentedControl onValueChange={setSection} value={section}>
+          {["Components", "Blocks"].map((title) => (
+            <SegmentedControlItem key={title} value={title}>
+              <SegmentedControlItemLabel>{title}</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      )}
+      {showBlocks && screens.length > 0 && (
+        <InlineList title={term ? "Blocks" : "Example screens"}>
+          {screens.map(({ name, title, description }) => {
+            const Icon = blockIcons[name];
+            return (
+              <InlineListItem
+                key={name}
+                onPress={() => router.push(`/blocks/${name}`)}
+              >
+                <InlineListItemAddon align="inline-start">
+                  <InlineListItemAddonIcon>
+                    <Icon />
+                  </InlineListItemAddonIcon>
+                </InlineListItemAddon>
+                <InlineListItemTitle>{title}</InlineListItemTitle>
+                <InlineListItemDescription>
+                  {description}
+                </InlineListItemDescription>
+                <InlineListItemAddon align="inline-end">
+                  <InlineListItemAddonIcon>
+                    <ChevronRightIcon />
+                  </InlineListItemAddonIcon>
+                </InlineListItemAddon>
+              </InlineListItem>
+            );
+          })}
+        </InlineList>
+      )}
+      {showComponents
+        ? results.map(({ group, names }) => (
+            <InlineList key={group} title={group}>
+              {names.map((name) => (
+                <InlineListItem
+                  key={name}
+                  onPress={() => router.push(`/components/${name}`)}
+                >
+                  <InlineListItemTitle>
+                    {componentTitle(name)}
+                  </InlineListItemTitle>
+                  <InlineListItemAddon align="inline-end">
+                    <InlineListItemAddonIcon>
+                      <ChevronRightIcon />
+                    </InlineListItemAddonIcon>
+                  </InlineListItemAddon>
+                </InlineListItem>
+              ))}
+            </InlineList>
+          ))
+        : null}
+      {!(screens.length || results.length) && (
+        <Stack className="items-center py-10" gap="sm">
+          <Text className="font-semibold">No matches for “{query.trim()}”</Text>
+          <Button onPress={() => setQuery("")} variant="link">
+            <ButtonText>Clear search</ButtonText>
+          </Button>
+        </Stack>
+      )}
     </ScreenScrollView>
   );
 }
-
-const EXPERIENCES: Array<{ title: string; description: string; href: Href }> = [
-  {
-    description: "Email, password, then OTP verification",
-    href: "/experiences/sign-in" as Href,
-    title: "Sign in",
-  },
-  {
-    description: "Search, filters, and swipe actions",
-    href: "/experiences/inbox" as Href,
-    title: "Inbox",
-  },
-  {
-    description: "Preferences, toggles, and appearance",
-    href: "/experiences/settings" as Href,
-    title: "Settings",
-  },
-  {
-    description: "Multi-step profile and plan picker",
-    href: "/experiences/onboarding" as Href,
-    title: "Onboarding",
-  },
-  {
-    description: "Date, time, party size, and confirm",
-    href: "/experiences/booking" as Href,
-    title: "Booking",
-  },
-  {
-    description: "Hero pages and an inline title rail",
-    href: "/experiences/discover" as Href,
-    title: "Discover",
-  },
-];
-
-const COMPONENTS: Array<{ title: string; href: Href }> = [
-  { href: "/components/accordion", title: "Accordion" },
-  { href: "/components/action-input", title: "Action Input" },
-  { href: "/components/alert", title: "Alert" },
-  { href: "/components/avatar", title: "Avatar" },
-  { href: "/components/badge", title: "Badge" },
-  { href: "/components/bottom-sheet", title: "Bottom Sheet" },
-  { href: "/components/button", title: "Button" },
-  { href: "/components/card", title: "Card" },
-  { href: "/components/carousel", title: "Carousel" },
-  { href: "/components/checkbox", title: "Checkbox" },
-  { href: "/components/choicebox", title: "Choicebox" },
-  { href: "/components/chip", title: "Chip" },
-  { href: "/components/empty", title: "Empty" },
-  {
-    href: "/components/floating-action-button" as Href,
-    title: "Floating Action Button",
-  },
-  { href: "/components/form", title: "Form" },
-  { href: "/components/heading", title: "Heading" },
-  { href: "/components/inline-list", title: "Inline List" },
-  { href: "/components/label", title: "Label" },
-  { href: "/components/menu", title: "Menu" },
-  { href: "/components/native-date-select", title: "Native Date Select" },
-  { href: "/components/native-select", title: "Native Select" },
-  { href: "/components/otp-input" as Href, title: "OTP Input" },
-  { href: "/components/password-input", title: "Password Input" },
-  { href: "/components/popover", title: "Popover" },
-  { href: "/components/progress", title: "Progress" },
-  { href: "/components/radio", title: "Radio" },
-  { href: "/components/scrim" as Href, title: "Scrim" },
-  { href: "/components/search-input", title: "Search Input" },
-  { href: "/components/segmented-control", title: "Segmented Control" },
-  { href: "/components/select", title: "Select" },
-  { href: "/components/separator", title: "Separator" },
-  { href: "/components/skeleton", title: "Skeleton" },
-  { href: "/components/slider", title: "Slider" },
-  { href: "/components/swipeable" as Href, title: "Swipeable" },
-  { href: "/components/switch", title: "Switch" },
-  { href: "/components/text-input", title: "Text Input" },
-  { href: "/components/textarea-input", title: "Textarea Input" },
-  { href: "/components/toast" as Href, title: "Toast" },
-];

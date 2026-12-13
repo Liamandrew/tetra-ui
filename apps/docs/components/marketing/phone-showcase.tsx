@@ -1,118 +1,89 @@
-import { cn } from "@repo/shadcn-ui/lib/utils";
-import type { CSSProperties } from "react";
-import { PhoneFrame } from "./phone-frame";
-import { PhonePreview } from "./phone-preview";
+"use client";
 
-const PREVIEWS = [
-  {
-    alt: "Onboarding screen to choose a Free, Pro, or Team plan",
-    delay: "0s",
-    eager: false,
-    mobile: false,
-    name: "onboarding",
-    rotate: "-14deg",
-    scale: 0.88,
-    y: "2.15rem",
-    z: 1,
-  },
-  {
-    alt: "Email verification screen with a six-digit code field",
-    delay: "0.45s",
-    eager: false,
-    mobile: true,
-    name: "verification",
-    rotate: "-7deg",
-    scale: 0.94,
-    y: "1rem",
-    z: 2,
-  },
-  {
-    alt: "Table reservation screen with date, time, and seating controls",
-    delay: "0.9s",
-    eager: true,
-    mobile: true,
-    name: "booking",
-    rotate: "0deg",
-    scale: 1,
-    y: "0px",
-    z: 5,
-  },
-  {
-    alt: "Inbox screen with message list and swipe actions",
-    delay: "1.35s",
-    eager: false,
-    mobile: true,
-    name: "inbox",
-    rotate: "7deg",
-    scale: 0.94,
-    y: "1rem",
-    z: 2,
-  },
-  {
-    alt: "Settings screen with account, notifications, and appearance",
-    delay: "1.8s",
-    eager: false,
-    mobile: false,
-    name: "settings",
-    rotate: "14deg",
-    scale: 0.88,
-    y: "2.15rem",
-    z: 1,
-  },
-] as const;
+import { Button } from "@repo/shadcn-ui/components/button";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { blocks } from "../../../expo/catalog";
 
 export function PhoneShowcase() {
+  const [index, setIndex] = useState(0);
+  const current = blocks[index];
+  const href = `/docs/blocks/${current.name}`;
+
   return (
     <section
-      aria-label="App previews"
-      className="relative w-full overflow-x-clip"
+      aria-label="Explore Expo blocks"
+      className="showcase flex flex-col items-center gap-5"
     >
-      <link
-        as="image"
-        fetchPriority="high"
-        href="/static/marketing/booking-400.webp"
-        rel="preload"
-        type="image/webp"
-      />
-      <div className="flex items-end justify-center px-4 pt-6 pb-10 lg:px-8 lg:pt-8 lg:pb-14">
-        {PREVIEWS.map((preview) => (
-          <div
-            className={cn(
-              "origin-bottom transform-[rotate(var(--r))_translateY(var(--y))_scale(var(--s))]",
-              "transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
-              "lg:hover:z-20 lg:hover:[--y:0px]",
-              !preview.mobile && "max-lg:hidden",
-              preview.mobile &&
-                preview.name !== "verification" &&
-                "max-lg:-ml-14",
-              preview.name !== "onboarding" && "lg:-ml-19"
-            )}
-            key={preview.name}
-            style={
-              {
-                "--r": preview.rotate,
-                "--s": preview.scale,
-                "--y": preview.y,
-                zIndex: preview.z,
-              } as CSSProperties
-            }
-          >
-            <PhoneFrame
-              className={cn(
-                "w-32 sm:w-36 lg:w-47",
-                preview.name === "booking" && "w-40 sm:w-44 lg:w-57"
-              )}
-              float
-              style={{ animationDelay: preview.delay }}
+      <Link
+        aria-label={`Open the ${current.title} block`}
+        className="block w-[min(75%,18rem)] overflow-hidden rounded-[15%/7%] bg-neutral-950 p-1.5 outline-offset-4"
+        href={href}
+      >
+        <div className="relative aspect-[402/874] overflow-hidden rounded-[14%/6.5%]">
+          {current.name === "discover" && (
+            <video
+              aria-label="Browsing the featured films carousel"
+              autoPlay
+              className="absolute inset-0 z-10 size-full object-cover motion-reduce:hidden"
+              muted
+              playsInline
+              poster="/previews/blocks/discover.webp"
             >
-              <PhonePreview
-                alt={preview.alt}
-                eager={preview.eager}
-                name={preview.name}
+              <source
+                media="(prefers-reduced-motion: no-preference)"
+                src="/previews/blocks/discover.mp4"
+                type="video/mp4"
               />
-            </PhoneFrame>
-          </div>
-        ))}
+            </video>
+          )}
+          {blocks.map(({ name, description }, i) => (
+            <Image
+              alt={description}
+              aria-hidden={i !== index}
+              className={i === index ? "screen-current" : "invisible"}
+              fetchPriority={i === 0 ? "high" : "low"}
+              fill
+              key={name}
+              loading={i === 0 ? "eager" : "lazy"}
+              sizes="18rem"
+              src={`/previews/blocks/${name}.webp`}
+            />
+          ))}
+        </div>
+      </Link>
+      <div className="flex w-full max-w-72 items-center justify-between">
+        <Button
+          aria-label="Previous block"
+          className="size-11 cursor-pointer rounded-full shadow-none"
+          onClick={() => setIndex((index + blocks.length - 1) % blocks.length)}
+          size="icon"
+          type="button"
+          variant="secondary"
+        >
+          <ChevronLeft aria-hidden="true" className="size-5" />
+        </Button>
+        <Button asChild className="h-11 gap-1 text-base" variant="link">
+          <Link aria-live="polite" href={href}>
+            {current.title}
+            <ArrowUpRight
+              aria-hidden="true"
+              className="text-muted-foreground"
+            />
+          </Link>
+        </Button>
+        <Button
+          aria-label="Next block"
+          className="size-11 cursor-pointer rounded-full shadow-none"
+          onClick={() => setIndex((index + 1) % blocks.length)}
+          size="icon"
+          type="button"
+          variant="secondary"
+        >
+          <ChevronRight aria-hidden="true" className="size-5" />
+        </Button>
       </div>
     </section>
   );

@@ -20,9 +20,10 @@ tetra-ui is not an npm package you import. Components are copied into your proje
 
 ## Documentation
 
-- [Introduction](https://tetra-ui.com/docs): Philosophy, principles, when to use tetra-ui
+- [Introduction](https://tetra-ui.com/docs): Requirements and first component
 - [Installation](https://tetra-ui.com/docs/installation): Full setup guide
 - [Components](https://tetra-ui.com/docs/components): Browse all components
+- [Blocks](https://tetra-ui.com/docs/blocks): Expo screens with source and installation commands
 - [Registry index](https://tetra-ui.com/r/registry.json): Machine-readable component list
 - [OpenAPI specification](https://tetra-ui.com/openapi.json): tetra-ui Registry API
 - [Full LLM context](https://tetra-ui.com/llms-full.txt): Extended reference for AI agents
