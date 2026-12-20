@@ -263,7 +263,7 @@ export const SelectTrigger = ({
 
   const ref = useRef<React.ComponentRef<typeof Pressable>>(null);
 
-  const mergedRefs = mergeRefs(ref, refProp);
+  const mergedRefs = useMemo(() => mergeRefs(ref, refProp), [refProp]);
 
   const handlePress = useCallback(
     (e: GestureResponderEvent) => {

@@ -2,6 +2,7 @@ import {
   createContext,
   createElement,
   type ReactNode,
+  useCallback,
   useContext,
   useLayoutEffect,
   useState,
@@ -88,6 +89,9 @@ export const createSlotRegistry = <
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
+        if (listeners.size === 0) {
+          nodeListeners.delete(name);
+        }
       };
     },
     subscribePresence: (name, listener) => {
@@ -95,6 +99,9 @@ export const createSlotRegistry = <
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
+        if (listeners.size === 0) {
+          presenceListeners.delete(name);
+        }
       };
     },
   };
@@ -125,32 +132,40 @@ export const createSlots = <Name extends string = string>(options?: {
 
     useLayoutEffect(() => {
       registry.set(name, children);
+    }, [children, name, registry]);
+
+    useLayoutEffect(() => {
       return () => {
         registry.delete(name);
       };
-    }, [children, name, registry]);
+    }, [name, registry]);
 
     return passthrough ? children : null;
   };
 
   const useSlot = (name: Name) => {
     const registry = useRegistry();
-    return useSyncExternalStore(
-      (onStoreChange) => registry.subscribe(name, onStoreChange),
-      () => registry.get(name),
-      () => registry.get(name)
+    const subscribe = useCallback(
+      (onStoreChange: Listener) => registry.subscribe(name, onStoreChange),
+      [name, registry]
     );
+    const getSnapshot = useCallback(() => registry.get(name), [name, registry]);
+
+    return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   };
 
   const Outlet = ({ name }: OutletProps<Name>) => useSlot(name);
 
   const useHasSlot = (name: Name) => {
     const registry = useRegistry();
-    return useSyncExternalStore(
-      (onStoreChange) => registry.subscribePresence(name, onStoreChange),
-      () => registry.has(name),
-      () => registry.has(name)
+    const subscribe = useCallback(
+      (onStoreChange: Listener) =>
+        registry.subscribePresence(name, onStoreChange),
+      [name, registry]
     );
+    const getSnapshot = useCallback(() => registry.has(name), [name, registry]);
+
+    return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   };
 
   Provider.displayName = "SlotProvider";

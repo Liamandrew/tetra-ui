@@ -1,8 +1,9 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { createContext, useContext, useEffect, useMemo } from "react";
+import { createContext, memo, useContext, useEffect, useMemo } from "react";
 import { View } from "react-native";
 import Animated, {
   Easing,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -45,15 +46,17 @@ export function Progress({
   variant = "linear",
   ...props
 }: ProgressProps) {
-  const normalizedValue = value ?? 0;
+  const safeMax = max > 0 ? max : 0;
+  const normalizedValue =
+    safeMax > 0 ? Math.max(0, Math.min(value ?? 0, safeMax)) : 0;
 
   const ctx = useMemo(
     () => ({
-      max,
+      max: safeMax,
       value: normalizedValue,
       variant,
     }),
-    [max, normalizedValue, variant]
+    [safeMax, normalizedValue, variant]
   );
 
   return (
@@ -61,7 +64,7 @@ export function Progress({
       <View
         accessibilityRole="progressbar"
         accessibilityValue={{
-          max,
+          max: safeMax,
           min: 0,
           now: normalizedValue,
         }}
@@ -116,12 +119,13 @@ function ProgressIndicator({
   }, [fillProgress, targetProgress]);
 
   const fillStyle = useAnimatedStyle(() => ({
-    width: `${fillProgress.value * 100}%`,
+    transform: [{ scaleX: fillProgress.value }],
+    transformOrigin: "left",
   }));
 
   return (
     <Animated.View
-      className={cn("bg-primary h-full", className)}
+      className={cn("bg-primary h-full w-full", className)}
       data-slot="progress-indicator"
       style={[fillStyle, { borderCurve: "continuous" }]}
       {...props}
@@ -132,25 +136,18 @@ function ProgressIndicator({
 function ProgressSteps({ className }: { className?: string }) {
   const { max, value } = useProgress();
   const stepCount = Math.max(1, Math.round(max));
-  const clampedValue = Math.max(0, Math.min(value, max));
-  const fullSteps = Math.floor(clampedValue);
-  const partialStepFill = clampedValue - fullSteps;
+  const animatedValue = useSharedValue(value);
 
-  const steps = useMemo(
-    () =>
-      Array.from({ length: stepCount }, (_, stepIndex) => {
-        const stepNumber = stepIndex + 1;
-        let fill = 0;
+  useEffect(() => {
+    animatedValue.value = withTiming(value, {
+      duration: ANIMATION_DURATION,
+      easing: ANIMATION_EASING,
+    });
+  }, [animatedValue, value]);
 
-        if (stepIndex < fullSteps) {
-          fill = 1;
-        } else if (stepIndex === fullSteps) {
-          fill = partialStepFill;
-        }
-
-        return { fill, stepNumber };
-      }),
-    [fullSteps, partialStepFill, stepCount]
+  const stepIndices = useMemo(
+    () => Array.from({ length: stepCount }, (_, stepIndex) => stepIndex),
+    [stepCount]
   );
 
   return (
@@ -162,26 +159,31 @@ function ProgressSteps({ className }: { className?: string }) {
       )}
       data-slot="progress-track"
     >
-      {steps.map((step) => (
-        <ProgressStep fill={step.fill} key={step.stepNumber} />
+      {stepIndices.map((stepIndex) => (
+        <ProgressStep
+          animatedValue={animatedValue}
+          key={stepIndex + 1}
+          stepIndex={stepIndex}
+        />
       ))}
     </View>
   );
 }
 
-function ProgressStep({ fill }: { fill: number }) {
-  const fillProgress = useSharedValue(fill);
-
-  useEffect(() => {
-    fillProgress.value = withTiming(fill, {
-      duration: ANIMATION_DURATION,
-      easing: ANIMATION_EASING,
-    });
-  }, [fill, fillProgress]);
-
-  const fillStyle = useAnimatedStyle(() => ({
-    width: `${fillProgress.value * 100}%`,
-  }));
+const ProgressStep = memo(function ProgressStepBase({
+  animatedValue,
+  stepIndex,
+}: {
+  animatedValue: SharedValue<number>;
+  stepIndex: number;
+}) {
+  const fillStyle = useAnimatedStyle(() => {
+    const fill = Math.max(0, Math.min(1, animatedValue.value - stepIndex));
+    return {
+      transform: [{ scaleX: fill }],
+      transformOrigin: "left",
+    };
+  });
 
   return (
     <View
@@ -190,13 +192,13 @@ function ProgressStep({ fill }: { fill: number }) {
       style={{ borderCurve: "continuous" }}
     >
       <Animated.View
-        className="bg-primary h-full"
+        className="bg-primary h-full w-full"
         data-slot="progress-indicator"
         style={[fillStyle, { borderCurve: "continuous" }]}
       />
     </View>
   );
-}
+});
 
 export function ProgressLabel({
   className,

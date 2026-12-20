@@ -235,9 +235,7 @@ const NativeSelectRoot = <T extends PickerItemValue>({
   }, []);
 
   useEffect(() => {
-    if (value !== undefined) {
-      setSelectedValue(value);
-    }
+    setSelectedValue(value);
   }, [value]);
 
   const onOpenChange = useCallback(
@@ -274,9 +272,7 @@ const NativeSelectRoot = <T extends PickerItemValue>({
   );
 
   const onCancel = useCallback(() => {
-    if (value !== undefined) {
-      setSelectedValue(value);
-    }
+    setSelectedValue(value);
     onOpenChange(false);
   }, [onOpenChange, value]);
 

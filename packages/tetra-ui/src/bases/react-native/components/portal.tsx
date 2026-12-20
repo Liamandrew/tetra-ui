@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import { FullWindowOverlay } from "react-native-screens";
 
 // Constants
 const DEFAULT_PORTAL_HOST = "TETRA_UI_DEFAULT_HOST_NAME";
+const EMPTY_PORTAL_MAP: ReadonlyMap<string, React.ReactNode> = new Map();
 
 // Types
 type PortalHostProps = {
@@ -18,8 +19,6 @@ type PortalProps = {
 
 type PortalMap = Map<string, React.ReactNode>;
 
-type PortalHostMap = Map<string, PortalMap>;
-
 type PortalListener = () => void;
 
 // Components
@@ -27,8 +26,7 @@ export const PortalWindow =
   Platform.OS === "ios" ? FullWindowOverlay : Fragment;
 
 export const PortalHost = ({ name = DEFAULT_PORTAL_HOST }: PortalHostProps) => {
-  const map = usePortalMap();
-  const portal = map.get(name) ?? new Map<string, React.ReactNode>();
+  const portal = usePortalHostMap(name);
 
   if (portal.size === 0) {
     return null;
@@ -56,27 +54,49 @@ export const Portal = ({
 };
 
 // Hooks
-const usePortalMap = () => {
-  return useSyncExternalStore(
-    (onStoreChange) => {
-      listeners.add(onStoreChange);
-      return () => {
-        listeners.delete(onStoreChange);
-      };
-    },
-    () => portalMap
+const usePortalHostMap = (hostName: string) => {
+  const subscribe = useCallback(
+    (onStoreChange: PortalListener) => subscribeHost(hostName, onStoreChange),
+    [hostName]
   );
+
+  const getSnapshot = useCallback(() => getHostSnapshot(hostName), [hostName]);
+
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 };
 
 // Utils
-let portalMap: PortalHostMap = new Map<string, PortalMap>().set(
-  DEFAULT_PORTAL_HOST,
-  new Map<string, React.ReactNode>()
-);
+const hostPortals = new Map<string, PortalMap>();
+const hostListeners = new Map<string, Set<PortalListener>>();
 
-const listeners = new Set<PortalListener>();
+const getHostSnapshot = (
+  hostName: string
+): ReadonlyMap<string, React.ReactNode> => {
+  return hostPortals.get(hostName) ?? EMPTY_PORTAL_MAP;
+};
 
-const notifyListeners = () => {
+const subscribeHost = (hostName: string, listener: PortalListener) => {
+  let listeners = hostListeners.get(hostName);
+  if (!listeners) {
+    listeners = new Set();
+    hostListeners.set(hostName, listeners);
+  }
+  listeners.add(listener);
+
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      hostListeners.delete(hostName);
+    }
+  };
+};
+
+const notifyHostListeners = (hostName: string) => {
+  const listeners = hostListeners.get(hostName);
+  if (!listeners) {
+    return;
+  }
+
   for (const listener of listeners) {
     listener();
   }
@@ -87,27 +107,29 @@ const updatePortal = (
   name: string,
   content: React.ReactNode
 ) => {
-  const next = new Map(portalMap);
-  const portal = next.get(hostName) ?? new Map<string, React.ReactNode>();
-  const updatedPortal = new Map(portal);
+  const current = hostPortals.get(hostName);
+  if (current?.has(name) && Object.is(current.get(name), content)) {
+    return;
+  }
+
+  const updatedPortal = new Map(current);
   updatedPortal.set(name, content);
-  next.set(hostName, updatedPortal);
-  portalMap = next;
-  notifyListeners();
+  hostPortals.set(hostName, updatedPortal);
+  notifyHostListeners(hostName);
 };
 
 const removePortal = (hostName: string, name: string) => {
-  const next = new Map(portalMap);
-  const portal = next.get(hostName);
-  if (portal) {
-    const updatedPortal = new Map(portal);
-    updatedPortal.delete(name);
-    if (updatedPortal.size === 0) {
-      next.delete(hostName);
-    } else {
-      next.set(hostName, updatedPortal);
-    }
-    portalMap = next;
-    notifyListeners();
+  const current = hostPortals.get(hostName);
+  if (!current?.has(name)) {
+    return;
   }
+
+  const updatedPortal = new Map(current);
+  updatedPortal.delete(name);
+  if (updatedPortal.size === 0) {
+    hostPortals.delete(hostName);
+  } else {
+    hostPortals.set(hostName, updatedPortal);
+  }
+  notifyHostListeners(hostName);
 };

@@ -11,7 +11,8 @@
     "./globals.css": "./src/bases/react-native/styles/globals.css"
   },
   "scripts": {
-    "check:types": "tsc --noEmit"
+    "check:types": "tsc --noEmit",
+    "test": "node --import ./test/register.mjs --test test/*.test.tsx"
   },
   "dependencies": {
     "@expo/material-symbols": "^0.1.1",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/react": "catalog:",
+    "react-test-renderer": "19.1.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   }

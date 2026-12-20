@@ -207,9 +207,7 @@ const NativeDateSelectRoot = ({
   }, [hasInput, variantProp]);
 
   useEffect(() => {
-    if (value !== undefined) {
-      setSelectedValue(value);
-    }
+    setSelectedValue(value);
   }, [value]);
 
   const onOpenChange = useCallback(
@@ -246,9 +244,7 @@ const NativeDateSelectRoot = ({
   );
 
   const onCancel = useCallback(() => {
-    if (value !== undefined) {
-      setSelectedValue(value);
-    }
+    setSelectedValue(value);
     onOpenChange(false);
   }, [onOpenChange, value]);
 

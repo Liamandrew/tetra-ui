@@ -70,6 +70,28 @@ function mergeHandler(
 }
 
 function mergeStyle(slotPropValue: unknown, childPropValue: unknown) {
+  if (
+    typeof slotPropValue === "function" ||
+    typeof childPropValue === "function"
+  ) {
+    return (state: unknown) => [
+      typeof slotPropValue === "function"
+        ? slotPropValue(state)
+        : slotPropValue,
+      typeof childPropValue === "function"
+        ? childPropValue(state)
+        : childPropValue,
+    ];
+  }
+
+  if (slotPropValue === undefined) {
+    return childPropValue;
+  }
+
+  if (childPropValue === undefined) {
+    return slotPropValue;
+  }
+
   return [slotPropValue, childPropValue];
 }
 

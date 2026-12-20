@@ -6,7 +6,10 @@ import { mergeRefs } from "../../../packages/tetra-ui/src/shared/utils";
 describe("mergeRefs", () => {
   it("matches the utility consumers copy from the installation guide", () => {
     const implementation = readFileSync(
-      new URL("../../../packages/tetra-ui/src/shared/utils.ts", import.meta.url),
+      new URL(
+        "../../../packages/tetra-ui/src/shared/utils.ts",
+        import.meta.url
+      ),
       "utf8"
     ).trim();
     const installation = readFileSync(

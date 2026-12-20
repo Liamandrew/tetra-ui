@@ -94,6 +94,7 @@ type SwipeableExclusiveMember = {
 type SwipeableListContextValue = {
   join: (member: SwipeableExclusiveMember) => () => void;
   opened: (member: SwipeableExclusiveMember) => void;
+  closed: (member: SwipeableExclusiveMember) => void;
   closeAll: () => void;
 };
 
@@ -404,30 +405,34 @@ export const SwipeableList = ({
   children,
   exclusive = true,
 }: SwipeableListProps) => {
-  const members = useRef(new Set<SwipeableExclusiveMember>());
+  const openRows = useRef(new Set<SwipeableExclusiveMember>());
 
   const context = useMemo<SwipeableListContextValue>(
     () => ({
       closeAll: () => {
-        for (const row of members.current) {
+        for (const row of openRows.current) {
           row.close();
         }
+        openRows.current.clear();
+      },
+      closed: (row) => {
+        openRows.current.delete(row);
       },
       join: (row) => {
-        members.current.add(row);
         return () => {
-          members.current.delete(row);
+          openRows.current.delete(row);
         };
       },
       opened: (row) => {
-        if (!exclusive) {
-          return;
-        }
-        for (const other of members.current) {
-          if (other !== row) {
-            other.close();
+        if (exclusive) {
+          for (const other of openRows.current) {
+            if (other !== row) {
+              other.close();
+            }
           }
+          openRows.current.clear();
         }
+        openRows.current.add(row);
       },
     }),
     [exclusive]
@@ -600,9 +605,17 @@ const SwipeableRow = ({
       isDragging.value = false;
       leadingArmed.value = false;
       trailingArmed.value = false;
+      list?.closed(member);
       onSwipeableWillClose?.(direction);
     },
-    [isDragging, leadingArmed, onSwipeableWillClose, trailingArmed]
+    [
+      isDragging,
+      leadingArmed,
+      list,
+      member,
+      onSwipeableWillClose,
+      trailingArmed,
+    ]
   );
 
   const renderActions = useCallback(

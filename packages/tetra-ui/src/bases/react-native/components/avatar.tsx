@@ -6,6 +6,7 @@ import {
   isValidElement,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -72,9 +73,17 @@ export const Avatar = ({
 
   const setImageKeyStatus = useCallback((payload: AvatarImageKeyStatus) => {
     _setImageKeyStatus((prev) => {
+      if (prev.srcKey === payload.srcKey && prev.status === payload.status) {
+        return prev;
+      }
+
       const isSameKey = payload.srcKey === prev.srcKey;
 
-      if (prev.status === "loaded" && isSameKey) {
+      if (
+        prev.status === "loaded" &&
+        isSameKey &&
+        payload.status === "loading"
+      ) {
         return prev;
       }
 
@@ -117,7 +126,24 @@ export const AvatarImage = ({
   const { setImageKeyStatus } = useAvatarContext();
 
   const resolvedSource = source ?? (src ? { uri: src } : undefined);
-  const resolvedSourceKey = JSON.stringify(resolvedSource);
+  const resolvedSourceKey = resolvedSource
+    ? JSON.stringify(resolvedSource)
+    : "";
+
+  useEffect(() => {
+    if (!resolvedSourceKey) {
+      setImageKeyStatus({ srcKey: "", status: "idle" });
+      return;
+    }
+
+    setImageKeyStatus({ srcKey: resolvedSourceKey, status: "loading" });
+  }, [resolvedSourceKey, setImageKeyStatus]);
+
+  useEffect(() => {
+    return () => {
+      setImageKeyStatus({ srcKey: "", status: "idle" });
+    };
+  }, [setImageKeyStatus]);
 
   if (!resolvedSource) {
     return null;

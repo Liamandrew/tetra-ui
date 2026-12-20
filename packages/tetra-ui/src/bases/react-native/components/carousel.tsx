@@ -85,6 +85,11 @@ export type CarouselProps = Omit<React.ComponentProps<typeof View>, "ref"> & {
   ref?: React.Ref<CarouselRef>;
 };
 
+type CarouselLayoutContextValue = {
+  gap: number;
+  itemWidth: number;
+};
+
 type CarouselContextValue = {
   gap: number;
   itemWidth: number;
@@ -107,6 +112,7 @@ type CarouselContextValue = {
   setCount: (count: number) => void;
   setContainerWidth: (width: number) => void;
   onPanStart: () => void;
+  onPanCancel: () => void;
   onSettledFromGesture: (visual: number) => void;
   reduceMotionSV: SharedValue<boolean>;
   cloneCount: number;
@@ -422,9 +428,20 @@ const useAppIsActive = () => {
 };
 
 const CarouselContext = createContext<CarouselContextValue | null>(null);
+const CarouselLayoutContext = createContext<CarouselLayoutContextValue | null>(
+  null
+);
 
 const useCarouselContext = () => {
   const context = useContext(CarouselContext);
+  if (!context) {
+    throw new Error("Carousel components must be used within a Carousel");
+  }
+  return context;
+};
+
+const useCarouselLayoutContext = () => {
+  const context = useContext(CarouselLayoutContext);
   if (!context) {
     throw new Error("Carousel components must be used within a Carousel");
   }
@@ -496,7 +513,8 @@ export const Carousel = ({
   const [isDragging, setIsDragging] = useState(false);
 
   const isControlled = indexProp !== undefined;
-  const index = isControlled ? indexProp : internalIndex;
+  const rawIndex = isControlled ? indexProp : internalIndex;
+  const index = count > 0 ? clampIndex(rawIndex, count) : Math.max(rawIndex, 0);
   const looping = canEnableLoop(loop, variant, count, perView);
   const cloneCount = getLoopCloneCount(looping, variant, perView, count);
   const { itemWidth, peekInset, stride } = getTrackMetrics(
@@ -711,8 +729,38 @@ export const Carousel = ({
     scrollBy(-1);
   }, [scrollBy]);
 
+  useEffect(() => {
+    if (count <= 0) {
+      return;
+    }
+
+    const clamped = clampIndex(rawIndex, count);
+    if (clamped === rawIndex) {
+      return;
+    }
+
+    lastCommittedRef.current = clamped;
+    if (!isControlled) {
+      setInternalIndex(clamped);
+    }
+    onIndexChange?.(clamped);
+
+    if (strideRef.current > 0) {
+      cancelAnimation(translateX);
+      translateX.value = offsetForVisual(
+        getVisualIndex(clamped, cloneCountRef.current),
+        strideRef.current,
+        peekInsetRef.current
+      );
+    }
+  }, [count, isControlled, onIndexChange, rawIndex, translateX]);
+
   const onPanStart = useCallback(() => {
     setIsDragging(true);
+  }, []);
+
+  const onPanCancel = useCallback(() => {
+    setIsDragging(false);
   }, []);
 
   const onSettledFromGesture = useCallback(
@@ -782,6 +830,14 @@ export const Carousel = ({
     setContainerWidth((current) => (current === width ? current : width));
   }, []);
 
+  const layoutCtx = useMemo(
+    () => ({
+      gap,
+      itemWidth,
+    }),
+    [gap, itemWidth]
+  );
+
   const ctx = useMemo(
     () => ({
       canScrollNext,
@@ -796,6 +852,7 @@ export const Carousel = ({
       itemWidth,
       looping,
       loopingSV,
+      onPanCancel,
       onPanStart,
       onSettledFromGesture,
       peekInsetSV,
@@ -823,6 +880,7 @@ export const Carousel = ({
       itemWidth,
       looping,
       loopingSV,
+      onPanCancel,
       onPanStart,
       onSettledFromGesture,
       peekInsetSV,
@@ -840,14 +898,16 @@ export const Carousel = ({
 
   return (
     <CarouselContext.Provider value={ctx}>
-      <View
-        className={cn("flex w-full flex-col gap-3", className)}
-        data-slot="carousel"
-        data-variant={variant}
-        {...props}
-      >
-        {children}
-      </View>
+      <CarouselLayoutContext.Provider value={layoutCtx}>
+        <View
+          className={cn("flex w-full flex-col gap-3", className)}
+          data-slot="carousel"
+          data-variant={variant}
+          {...props}
+        >
+          {children}
+        </View>
+      </CarouselLayoutContext.Provider>
     </CarouselContext.Provider>
   );
 };
@@ -865,6 +925,7 @@ export const CarouselContent = ({
     dragStartX,
     index,
     loopingSV,
+    onPanCancel,
     onPanStart,
     onSettledFromGesture,
     peekInsetSV,
@@ -932,7 +993,12 @@ export const CarouselContent = ({
       const finish = (finished?: boolean) => {
         "worklet";
 
-        if (!(finished && snapEpoch.value === epoch)) {
+        if (snapEpoch.value !== epoch) {
+          return;
+        }
+
+        if (!finished) {
+          scheduleOnRN(onPanCancel);
           return;
         }
 
@@ -1028,7 +1094,7 @@ export const CarouselItem = ({
   children,
   ...props
 }: React.ComponentProps<typeof View>) => {
-  const { gap, itemWidth } = useCarouselContext();
+  const { gap, itemWidth } = useCarouselLayoutContext();
 
   return (
     <View

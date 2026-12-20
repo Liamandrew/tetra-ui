@@ -92,10 +92,24 @@ export const FieldControl = ({ children }: FieldControlProps) => {
     return null;
   }
 
-  return cloneElement(child, {
-    disabled,
-    invalid,
-  });
+  const nextDisabled =
+    disabled === undefined && child.props.disabled === undefined
+      ? undefined
+      : Boolean(disabled || child.props.disabled);
+  const nextInvalid =
+    invalid === undefined && child.props.invalid === undefined
+      ? undefined
+      : Boolean(invalid || child.props.invalid);
+
+  const nextProps: FieldStateProps = {};
+  if (nextDisabled !== undefined) {
+    nextProps.disabled = nextDisabled;
+  }
+  if (nextInvalid !== undefined) {
+    nextProps.invalid = nextInvalid;
+  }
+
+  return cloneElement(child, nextProps);
 };
 
 export const FieldDescription = ({ className, ...props }: TextProps) => {

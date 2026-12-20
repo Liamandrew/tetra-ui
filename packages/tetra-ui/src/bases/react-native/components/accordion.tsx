@@ -330,7 +330,7 @@ export const AccordionTrigger = ({
   const root = useAccordionRoot();
   const item = useAccordionItem();
   const ref = useRef<ComponentRef<typeof Pressable>>(null);
-  const mergedRefs = mergeRefs(ref, refProp);
+  const mergedRefs = useMemo(() => mergeRefs(ref, refProp), [refProp]);
 
   const handlePress = useCallback(
     (e: GestureResponderEvent) => {

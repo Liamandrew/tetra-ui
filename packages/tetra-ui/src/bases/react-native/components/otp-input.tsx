@@ -19,6 +19,7 @@ import {
   View,
 } from "react-native";
 import Animated, {
+  cancelAnimation,
   FadeIn,
   FadeOut,
   FlipInXDown,
@@ -94,6 +95,7 @@ export type OTPInputProps = {
   onComplete?: (value: string) => void;
   onFocus?: (e: FocusEvent) => void;
   onValueChange?: (value: string) => void;
+  pasteTransformer?: (pasted: string) => string;
   pattern?: string;
   placeholder?: string;
   ref?: React.RefObject<OTPInputRef | null>;
@@ -121,18 +123,70 @@ export type OTPInputSlotValueProps = React.ComponentProps<typeof Text> & {
 export type OTPInputSlotCaretProps = React.ComponentProps<typeof Animated.View>;
 
 // Utils
-const defaultPasteTransformer =
-  (maxLength: number) =>
-  (pasted: string): string => {
-    const otpRegex = new RegExp(`(?<!\\d)\\d{${maxLength}}(?!\\d)`, "u");
-    const match = pasted.match(otpRegex);
+const NUMERIC_INPUT_MODES = new Set<
+  React.ComponentProps<typeof RNTextInput>["inputMode"]
+>(["numeric", "decimal", "tel"]);
 
-    if (match) {
-      return match[0];
-    }
+const extractByCharClass = (
+  pasted: string,
+  charClass: string,
+  maxLength: number
+): string => {
+  const exactRegex = new RegExp(
+    `(?<!${charClass})${charClass}{${maxLength}}(?!${charClass})`,
+    "u"
+  );
+  const match = pasted.match(exactRegex);
 
-    return pasted.replace(/\D/gu, "").slice(0, maxLength);
-  };
+  if (match) {
+    return match[0];
+  }
+
+  const stripRegex = new RegExp(`[^${charClass.slice(1, -1)}]`, "gu");
+  return pasted.replace(stripRegex, "").slice(0, maxLength);
+};
+
+const createDefaultPasteTransformer = (
+  maxLength: number,
+  pattern?: string,
+  inputMode?: React.ComponentProps<typeof RNTextInput>["inputMode"],
+  regexp?: RegExp | null
+) => {
+  if (
+    pattern === REGEXP_ONLY_DIGITS ||
+    (!pattern && NUMERIC_INPUT_MODES.has(inputMode))
+  ) {
+    return (pasted: string): string =>
+      extractByCharClass(pasted, "[0-9]", maxLength);
+  }
+
+  if (pattern === REGEXP_ONLY_CHARS) {
+    return (pasted: string): string =>
+      extractByCharClass(pasted, "[a-zA-Z]", maxLength);
+  }
+
+  if (pattern === REGEXP_ONLY_DIGITS_AND_CHARS) {
+    return (pasted: string): string =>
+      extractByCharClass(pasted, "[a-zA-Z0-9]", maxLength);
+  }
+
+  if (regexp) {
+    return (pasted: string): string => {
+      const trimmed = pasted.trim();
+      const candidate = trimmed.slice(0, maxLength);
+      if (candidate.length > 0 && regexp.test(candidate)) {
+        return candidate;
+      }
+
+      return Array.from(trimmed)
+        .filter((char) => regexp.test(char))
+        .join("")
+        .slice(0, maxLength);
+    };
+  }
+
+  return (pasted: string): string => pasted.trim().slice(0, maxLength);
+};
 
 // Context
 const OTPInputContext = createContext<OTPInputContextValue | null>(null);
@@ -172,6 +226,7 @@ export const OTPInput = ({
   onComplete,
   disabled,
   invalid,
+  pasteTransformer,
   pattern,
   inputMode = "numeric",
   placeholder,
@@ -209,8 +264,10 @@ export const OTPInput = ({
   }, [pattern]);
 
   const pasteTransformFn = useMemo(
-    () => defaultPasteTransformer(maxLength),
-    [maxLength]
+    () =>
+      pasteTransformer ??
+      createDefaultPasteTransformer(maxLength, pattern, inputMode, regexp),
+    [inputMode, maxLength, pasteTransformer, pattern, regexp]
   );
 
   const onChangeText = useCallback(
@@ -508,11 +565,10 @@ export const OTPInputSlotValue = ({
   );
 };
 
-export const OTPInputSlotCaret = ({
+const OTPInputBlinkingCaret = ({
   className,
   ...props
 }: OTPInputSlotCaretProps) => {
-  const { isCaretVisible } = useOTPInputSlot();
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -521,15 +577,15 @@ export const OTPInputSlotCaret = ({
       -1,
       true
     );
+
+    return () => {
+      cancelAnimation(opacity);
+    };
   }, [opacity]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: opacity.value,
   }));
-
-  if (!isCaretVisible) {
-    return null;
-  }
 
   return (
     <Animated.View
@@ -542,6 +598,19 @@ export const OTPInputSlotCaret = ({
       {...props}
     />
   );
+};
+
+export const OTPInputSlotCaret = ({
+  className,
+  ...props
+}: OTPInputSlotCaretProps) => {
+  const { isCaretVisible } = useOTPInputSlot();
+
+  if (!isCaretVisible) {
+    return null;
+  }
+
+  return <OTPInputBlinkingCaret className={className} {...props} />;
 };
 
 export const OTPInputSeparator = ({
