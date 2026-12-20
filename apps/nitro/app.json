@@ -1,0 +1,14 @@
+{
+  "name": "nitro",
+  "bundler": {
+    "plugins": [
+      "./plugins/registry-alias.ts",
+      [
+        "uniwind/nitro-ui",
+        {
+          "cssEntryFile": "./src/global.css"
+        }
+      ]
+    ]
+  }
+}

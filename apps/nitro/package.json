@@ -1,0 +1,35 @@
+{
+  "name": "@repo/nitro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "android": "nitro-ui android",
+    "check:types": "tsc --noEmit",
+    "dev": "nitro-ui start",
+    "ios": "nitro-ui ios",
+    "prepare:native": "nitro-ui prepare",
+    "start": "nitro-ui start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/tetra-ui": "workspace:*",
+    "@tetra-ui/nitro-primitives": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "cn": "catalog:",
+    "lucide": "^1.94.0",
+    "nitro-links": "0.6.1",
+    "nitro-ui-cli": "0.6.1",
+    "nitro-ui-core": "0.6.1",
+    "nitro-ui-glass": "0.6.1",
+    "nitro-ui-navigation": "0.6.1",
+    "nitro-ui-renderer": "0.6.1",
+    "nitro-ui-tgfx": "0.5.0",
+    "react": "catalog:",
+    "uniwind": "1.15.0-alpha.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "react-native": ["../../packages/tetra-ui/nitro-rn-stub.d.ts"],
+      "@/registry/hooks/*": ["../../packages/tetra-ui/src/bases/nitro/hooks/*"],
+      "@/registry/lib/*": ["../../packages/tetra-ui/src/bases/nitro/lib/*"],
+      "@/registry/ui/*": [
+        "../../packages/tetra-ui/src/bases/nitro/components/*"
+      ]
+    }
+  },
+  "include": ["src"]
+}

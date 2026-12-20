@@ -9,7 +9,17 @@
     "globals": ["__DEV__"]
   },
   "files": {
-    "includes": ["!apps/docs/public/r/**/*.json", "!**/uniwind-types.d.ts"]
+    "includes": [
+      "!apps/docs/public/r/**/*.json",
+      "!**/uniwind-types.d.ts",
+      "!**/nitro-uniwind-types.d.ts",
+      "!apps/nitro/ios",
+      "!apps/nitro/android",
+      "!apps/nitro/.nitro",
+      "!apps/nitro/.agents",
+      "!packages/nitro-primitives/nitrogen",
+      "!**/*.nitro.ts"
+    ]
   },
   "linter": {
     "rules": {

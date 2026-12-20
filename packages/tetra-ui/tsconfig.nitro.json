@@ -1,0 +1,24 @@
+{
+  "extends": "@repo/typescript-config/react-library.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "outDir": "dist-nitro",
+    "rootDir": ".",
+    "customConditions": ["nitro-ui"],
+    "types": [],
+    "skipLibCheck": true,
+    "paths": {
+      "react-native": ["./nitro-rn-stub.d.ts"],
+      "@/registry/ui/*": ["./src/bases/nitro/components/*"],
+      "@/registry/lib/*": ["./src/bases/nitro/lib/*"],
+      "@/registry/hooks/*": ["./src/bases/nitro/hooks/*"]
+    }
+  },
+  "include": [
+    "src/shared/**/*",
+    "src/bases/nitro/**/*",
+    "nitro-uniwind-types.d.ts"
+  ],
+  "exclude": ["node_modules", "dist", "dist-nitro", "test"]
+}

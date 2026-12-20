@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["tetraprimitives"],
+  "apple": {
+    "moduleName": "TetraPrimitives"
+  },
+  "android": {
+    "namespace": ["tetraprimitives"],
+    "cxxLibName": "TetraPrimitives"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "title": "Switch",
+  "description": "A native platform switch control backed by UISwitch on iOS and Switch on Android.",
+  "dependencies": [
+    "@tetra-ui/nitro-primitives",
+    "uniwind"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/switch.tsx",
+      "content": "import {\n  NativeSwitch,\n  type NativeSwitchProps,\n} from \"@tetra-ui/nitro-primitives\";\nimport { useCSSVariable } from \"uniwind\";\n\n// Types\nexport type SwitchProps = Omit<NativeSwitchProps, \"onTintColor\"> & {\n  onTintColor?: NativeSwitchProps[\"onTintColor\"];\n};\n\n// Components\nexport const Switch = ({\n  value = false,\n  onValueChange,\n  disabled = false,\n  onTintColor,\n  ...props\n}: SwitchProps) => {\n  const primaryColor = useCSSVariable(\"--color-primary\") as string | undefined;\n\n  return (\n    <NativeSwitch\n      disabled={disabled}\n      onTintColor={onTintColor ?? primaryColor}\n      onValueChange={onValueChange}\n      value={value}\n      {...props}\n    />\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/switch.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

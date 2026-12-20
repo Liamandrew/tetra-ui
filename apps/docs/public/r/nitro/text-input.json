@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-input",
+  "title": "Text Input",
+  "description": "A single-line text input with support for leading and trailing addons.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [
+    "@tetra-ui/input"
+  ],
+  "files": [
+    {
+      "path": "ui/text-input.tsx",
+      "content": "import { useMemo } from \"react\";\nimport { cn, mergeRefs } from \"@/lib/utils\";\nimport {\n  Input,\n  type InputAddonChildren,\n  InputGroup,\n  type InputProps,\n  useInputAddons,\n  useInputFocusState,\n} from \"@/components/ui/input\";\n\n// Types\nexport type TextInputProps = InputProps & {\n  disabled?: boolean;\n  invalid?: boolean;\n  children?: InputAddonChildren;\n};\n\n// Components\nexport const TextInput = ({\n  ref,\n  onFocus,\n  onBlur,\n  disabled,\n  invalid,\n  children,\n  ...props\n}: TextInputProps) => {\n  const { isFocused, internalRef, handleFocus, handleBlur, handlePress } =\n    useInputFocusState({ onBlur, onFocus });\n  const { startAddons, endAddons, groupClassName } = useInputAddons(children);\n\n  const mergedRef = useMemo(\n    () => mergeRefs(internalRef, ref),\n    [internalRef, ref]\n  );\n\n  return (\n    <InputGroup\n      className={cn(\"h-12\", groupClassName)}\n      disabled={disabled}\n      focused={isFocused}\n      invalid={invalid}\n      onPress={handlePress}\n    >\n      {startAddons}\n\n      <Input\n        {...props}\n        disabled={disabled}\n        onBlur={handleBlur}\n        onFocus={handleFocus}\n        ref={mergedRef}\n      />\n\n      {endAddons}\n    </InputGroup>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/text-input.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

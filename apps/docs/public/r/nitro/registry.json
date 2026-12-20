@@ -2,5 +2,157 @@
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "tetra-ui",
   "homepage": "https://tetra-ui.com",
-  "items": []
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "A component to display a button and allow a user to trigger an action.",
+      "dependencies": [
+        "@tetra-ui/nitro-primitives",
+        "class-variance-authority",
+        "nitro-ui-renderer",
+        "uniwind"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Displays a card with a header, content, and footer.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/card.tsx",
+          "type": "registry:ui",
+          "target": "@ui/card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "icons",
+      "type": "registry:ui",
+      "title": "Icons",
+      "description": "Styled Lucide vector icons rendered with nitro-ui-tgfx.",
+      "dependencies": [
+        "lucide",
+        "nitro-ui-tgfx",
+        "uniwind"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/icons/index.ts",
+          "type": "registry:ui",
+          "target": "@ui/icons/index.ts"
+        },
+        {
+          "path": "ui/icons/styled-icon.tsx",
+          "type": "registry:ui",
+          "target": "@ui/icons/styled-icon.tsx"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Base input primitives, input groups, and addons for NitroUI.",
+      "dependencies": [
+        "@tetra-ui/nitro-primitives",
+        "class-variance-authority",
+        "nitro-ui-renderer",
+        "uniwind"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/button"
+      ],
+      "files": [
+        {
+          "path": "ui/input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slots",
+      "type": "registry:lib",
+      "title": "Slots",
+      "description": "Compound component slot registry helper.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "lib/slots.ts",
+          "type": "registry:lib",
+          "target": "@lib/slots.ts"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "A native platform switch control backed by UISwitch on iOS and Switch on Android.",
+      "dependencies": [
+        "@tetra-ui/nitro-primitives",
+        "uniwind"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/switch.tsx",
+          "type": "registry:ui",
+          "target": "@ui/switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "type": "registry:ui",
+      "title": "Text",
+      "description": "A themed text label component.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text.tsx"
+        }
+      ]
+    },
+    {
+      "name": "text-input",
+      "type": "registry:ui",
+      "title": "Text Input",
+      "description": "A single-line text input with support for leading and trailing addons.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/input"
+      ],
+      "files": [
+        {
+          "path": "ui/text-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/text-input.tsx"
+        }
+      ]
+    }
+  ]
 }

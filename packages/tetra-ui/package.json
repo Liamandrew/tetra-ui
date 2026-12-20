@@ -8,19 +8,30 @@
     "./hooks/*": "./src/bases/react-native/hooks/*.ts",
     "./lib/*": "./src/bases/react-native/lib/*.ts",
     "./shared/*": "./src/shared/*.ts",
-    "./globals.css": "./src/bases/react-native/styles/globals.css"
+    "./globals.css": "./src/bases/react-native/styles/globals.css",
+    "./nitro/components/*": "./src/bases/nitro/components/*.tsx",
+    "./nitro/components/icons": "./src/bases/nitro/components/icons/index.ts",
+    "./nitro/hooks/*": "./src/bases/nitro/hooks/*.ts",
+    "./nitro/lib/*": "./src/bases/nitro/lib/*.ts",
+    "./nitro/globals.css": "./src/bases/nitro/styles/globals.css"
   },
   "scripts": {
-    "check:types": "tsc --noEmit",
+    "check:types": "tsc --noEmit && tsc -p tsconfig.nitro.json --noEmit",
     "test": "node --import ./test/register.mjs --test test/*.test.tsx"
   },
   "dependencies": {
     "@expo/material-symbols": "^0.1.1",
     "@expo/ui": "58.2.0",
+    "@tetra-ui/nitro-primitives": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "cn": "catalog:",
     "expo-blur": "catalog:",
+    "lucide": "^1.94.0",
     "lucide-react-native": "^1.94.0",
+    "nitro-ui-core": "0.6.1",
+    "nitro-ui-glass": "0.6.1",
+    "nitro-ui-renderer": "0.6.1",
+    "nitro-ui-tgfx": "0.5.0",
     "react": "catalog:",
     "react-hook-form": "catalog:",
     "react-native": "catalog:",

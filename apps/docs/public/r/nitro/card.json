@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "card",
+  "title": "Card",
+  "description": "Displays a card with a header, content, and footer.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/card.tsx",
+      "content": "import { Text, type TextProps, View, type ViewProps } from \"nitro-ui-renderer\";\nimport { cn } from \"@/lib/utils\";\n\n// Components\nexport const Card = ({ className, ...props }: ViewProps) => {\n  return (\n    <View\n      className={cn(\"bg-card flex flex-col gap-6 rounded-2xl py-5\", className)}\n      {...props}\n    />\n  );\n};\n\nexport const CardHeader = ({ className, ...props }: ViewProps) => {\n  return (\n    <View\n      className={cn(\"flex flex-col items-start gap-1 px-4\", className)}\n      {...props}\n    />\n  );\n};\n\nexport const CardTitle = ({ className, ...props }: TextProps) => {\n  const rendererProps =\n    props.iosRenderer === undefined ? { iosRenderer: \"label\" as const } : {};\n\n  return (\n    <Text\n      {...rendererProps}\n      {...props}\n      className={cn(\n        \"text-foreground text-xl leading-none font-semibold\",\n        className\n      )}\n    />\n  );\n};\n\nexport const CardDescription = ({ className, ...props }: TextProps) => {\n  const rendererProps =\n    props.iosRenderer === undefined ? { iosRenderer: \"label\" as const } : {};\n\n  return (\n    <Text\n      {...rendererProps}\n      {...props}\n      className={cn(\"text-muted-foreground text-sm\", className)}\n    />\n  );\n};\n\nexport const CardContent = ({ className, ...props }: ViewProps) => {\n  return <View className={cn(\"px-4\", className)} {...props} />;\n};\n\nexport const CardFooter = ({ className, ...props }: ViewProps) => {\n  return (\n    <View\n      className={cn(\"flex flex-row items-center px-4\", className)}\n      {...props}\n    />\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/card.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

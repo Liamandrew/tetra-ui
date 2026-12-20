@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text",
+  "title": "Text",
+  "description": "A themed text label component.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/text.tsx",
+      "content": "import {\n  Text as NitroText,\n  type TextProps as NitroTextProps,\n} from \"nitro-ui-renderer\";\nimport { cn } from \"@/lib/utils\";\n\n// Types\nexport type TextProps = NitroTextProps;\n\n// Components\nexport const Text = ({ children, className, ...props }: TextProps) => {\n  const rendererProps =\n    props.iosRenderer === undefined ? { iosRenderer: \"label\" as const } : {};\n\n  return (\n    <NitroText\n      {...rendererProps}\n      {...props}\n      className={cn(\"text-foreground font-normal\", className)}\n    >\n      {children}\n    </NitroText>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/text.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
