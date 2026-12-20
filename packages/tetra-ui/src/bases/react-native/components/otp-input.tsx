@@ -12,6 +12,8 @@ import {
 import {
   type BlurEvent,
   type FocusEvent,
+  Keyboard,
+  Platform,
   Pressable,
   type TextInput as RNTextInput,
   View,
@@ -34,6 +36,9 @@ import { Text } from "@/registry/ui/text";
 const CARET_ANIMATION_DURATION = 500;
 const SLOT_VALUE_ENTER_DURATION = 250;
 const SLOT_VALUE_EXIT_DURATION = 100;
+// UIKit skips hit-testing views with alpha <= 0.01, so keep the overlaid
+// TextInput just above that threshold while rendering text/caret transparent.
+const OVERLAY_INPUT_OPACITY = 0.02;
 
 export const REGEXP_ONLY_DIGITS = "^\\d+$";
 export const REGEXP_ONLY_CHARS = "^[a-zA-Z]+$";
@@ -43,56 +48,57 @@ const AnimatedText = Animated.createAnimatedComponent(Text);
 
 // Types
 type SlotData = {
-  index: number;
   char: string | null;
-  placeholderChar: string | null;
+  index: number;
   isActive: boolean;
   isCaretVisible: boolean;
+  placeholderChar: string | null;
 };
 
 type OTPInputContextValue = {
-  value: string;
-  maxLength: number;
-  isFocused: boolean;
   disabled?: boolean;
+  focus: () => void;
+  inputRef: React.RefObject<React.ComponentRef<typeof RNTextInput> | null>;
   invalid?: boolean;
+  isFocused: boolean;
+  maxLength: number;
+  onSlotPress: (index: number) => void;
   secureTextEntry?: boolean;
   slots: SlotData[];
-  inputRef: React.RefObject<React.ComponentRef<typeof RNTextInput> | null>;
-  focus: () => void;
-  onSlotPress: (index: number) => void;
+  value: string;
 };
 
 type OTPInputSlotContextValue = {
-  slot: SlotData;
   isActive: boolean;
   isCaretVisible: boolean;
+  slot: SlotData;
 };
 
 export type OTPInputRef = {
-  focus: () => void;
   blur: () => void;
   clear: () => void;
+  focus: () => void;
   setValue: (value: string) => void;
 };
 
 export type OTPInputProps = {
-  maxLength: number;
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  onComplete?: (value: string) => void;
-  disabled?: boolean;
-  invalid?: boolean;
-  pattern?: string;
-  inputMode?: React.ComponentProps<typeof RNTextInput>["inputMode"];
-  placeholder?: string;
-  secureTextEntry?: boolean;
-  onFocus?: (e: FocusEvent) => void;
-  onBlur?: (e: BlurEvent) => void;
-  className?: string;
+  autoFocus?: boolean;
   children?: React.ReactNode;
-  ref?: React.RefObject<OTPInputRef>;
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
+  inputMode?: React.ComponentProps<typeof RNTextInput>["inputMode"];
+  invalid?: boolean;
+  maxLength: number;
+  onBlur?: (e: BlurEvent) => void;
+  onComplete?: (value: string) => void;
+  onFocus?: (e: FocusEvent) => void;
+  onValueChange?: (value: string) => void;
+  pattern?: string;
+  placeholder?: string;
+  ref?: React.RefObject<OTPInputRef | null>;
+  secureTextEntry?: boolean;
+  value?: string;
 };
 
 export type OTPInputGroupProps = React.ComponentProps<typeof View>;
@@ -115,8 +121,9 @@ export type OTPInputSlotValueProps = React.ComponentProps<typeof Text> & {
 export type OTPInputSlotCaretProps = React.ComponentProps<typeof Animated.View>;
 
 // Utils
-const defaultPasteTransformer = (maxLength: number) => {
-  return (pasted: string): string => {
+const defaultPasteTransformer =
+  (maxLength: number) =>
+  (pasted: string): string => {
     const otpRegex = new RegExp(`(?<!\\d)\\d{${maxLength}}(?!\\d)`, "u");
     const match = pasted.match(otpRegex);
 
@@ -126,7 +133,6 @@ const defaultPasteTransformer = (maxLength: number) => {
 
     return pasted.replace(/\D/gu, "").slice(0, maxLength);
   };
-};
 
 // Context
 const OTPInputContext = createContext<OTPInputContextValue | null>(null);
@@ -158,6 +164,7 @@ const useOTPInputSlot = () => {
 
 // Components
 export const OTPInput = ({
+  autoFocus,
   maxLength,
   value: valueProp,
   defaultValue,
@@ -242,7 +249,35 @@ export const OTPInput = ({
   );
 
   const focus = useCallback(() => {
+    if (disabled) {
+      return;
+    }
+
+    if (inputRef.current?.isFocused()) {
+      inputRef.current.blur();
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+      return;
+    }
+
     inputRef.current?.focus();
+  }, [disabled]);
+
+  useEffect(() => {
+    if (Platform.OS !== "android") {
+      return;
+    }
+
+    const subscription = Keyboard.addListener("keyboardDidHide", () => {
+      if (inputRef.current?.isFocused()) {
+        inputRef.current.blur();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
   }, []);
 
   const blur = useCallback(() => {
@@ -266,9 +301,12 @@ export const OTPInput = ({
   );
 
   const slots = useMemo<SlotData[]>(() => {
+    const activeIndex =
+      maxLength > 0 ? Math.min(value.length, maxLength - 1) : -1;
+
     return Array.from({ length: maxLength }, (_, slotIdx) => {
       const char = value[slotIdx] ?? null;
-      const isActive = isFocused && slotIdx === value.length;
+      const isActive = isFocused && slotIdx === activeIndex;
       const placeholderChar =
         isActive || char !== null ? null : (placeholder?.[slotIdx] ?? null);
 
@@ -323,31 +361,34 @@ export const OTPInput = ({
         disabled={disabled}
         onPress={focus}
       >
+        {children}
         <Input
           autoComplete={secureTextEntry ? "off" : "one-time-code"}
+          autoFocus={autoFocus}
           caretHidden
-          className="absolute h-px w-px opacity-0"
+          className="absolute inset-0 z-10 h-full w-full bg-transparent text-transparent"
           disabled={disabled}
           inputMode={inputMode}
           onBlur={onBlur}
           onChangeText={onChangeText}
           onFocus={onFocus}
+          pointerEvents={disabled ? "none" : "auto"}
           ref={inputRef}
           secureTextEntry={secureTextEntry}
+          selectionColor="transparent"
+          style={{ opacity: OVERLAY_INPUT_OPACITY }}
           textContentType={secureTextEntry ? "password" : "oneTimeCode"}
+          underlineColorAndroid="transparent"
           value={value}
         />
-        {children}
       </Pressable>
     </OTPInputContext.Provider>
   );
 };
 
-export const OTPInputGroup = ({ className, ...props }: OTPInputGroupProps) => {
-  return (
-    <View className={cn("flex-row items-center gap-2", className)} {...props} />
-  );
-};
+export const OTPInputGroup = ({ className, ...props }: OTPInputGroupProps) => (
+  <View className={cn("flex-row items-center gap-2", className)} {...props} />
+);
 
 export const OTPInputSlot = ({
   index,
@@ -372,6 +413,10 @@ export const OTPInputSlot = ({
     };
   }, [slot]);
 
+  const handlePress = useCallback(() => {
+    onSlotPress(index);
+  }, [index, onSlotPress]);
+
   if (!(slot && slotContextValue)) {
     if (__DEV__) {
       throw new Error(
@@ -395,7 +440,7 @@ export const OTPInputSlot = ({
           className
         )}
         disabled={isDisabled}
-        onPress={() => onSlotPress(index)}
+        onPress={handlePress}
         {...props}
       >
         {children ?? (
@@ -478,11 +523,9 @@ export const OTPInputSlotCaret = ({
     );
   }, [opacity]);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      opacity: opacity.value,
-    };
-  });
+  const animatedStyle = useAnimatedStyle(() => ({
+    opacity: opacity.value,
+  }));
 
   if (!isCaretVisible) {
     return null;
