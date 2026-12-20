@@ -3,9 +3,7 @@
   "name": "text-input",
   "title": "Text Input",
   "description": "A single-line text input with support for leading and trailing addons.",
-  "dependencies": [
-    "nitro-ui-renderer"
-  ],
+  "dependencies": [],
   "registryDependencies": [
     "@tetra-ui/input"
   ],

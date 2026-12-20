@@ -3,11 +3,16 @@
   "compilerOptions": {
     "paths": {
       "react-native": ["../../packages/tetra-ui/nitro-rn-stub.d.ts"],
+      "@/components/ui/*": [
+        "../../packages/tetra-ui/src/bases/nitro/components/*"
+      ],
+      "@/lib/utils": ["../../packages/tetra-ui/src/shared/utils"],
       "@/registry/hooks/*": ["../../packages/tetra-ui/src/bases/nitro/hooks/*"],
       "@/registry/lib/*": ["../../packages/tetra-ui/src/bases/nitro/lib/*"],
       "@/registry/ui/*": [
         "../../packages/tetra-ui/src/bases/nitro/components/*"
-      ]
+      ],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src"]

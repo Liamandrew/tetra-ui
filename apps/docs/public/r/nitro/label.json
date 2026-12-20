@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "label",
+  "title": "Label",
+  "description": "Renders an accessible form label.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/label.tsx",
+      "content": "import { Text, type TextProps } from \"nitro-ui-renderer\";\nimport { cn } from \"@/lib/utils\";\n\n// Types\nexport type LabelProps = TextProps;\n\n// Components\nexport const Label = ({ children, className, ...props }: LabelProps) => {\n  const rendererProps =\n    props.iosRenderer === undefined ? { iosRenderer: \"label\" as const } : {};\n\n  return (\n    <Text\n      {...rendererProps}\n      {...props}\n      className={cn(\"text-foreground font-semibold\", className)}\n    >\n      {children}\n    </Text>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/label.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

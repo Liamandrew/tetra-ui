@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "title": "Separator",
+  "description": "Visually separates content horizontally or vertically.",
+  "dependencies": [
+    "class-variance-authority",
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/separator.tsx",
+      "content": "import { cva, type VariantProps } from \"class-variance-authority\";\nimport { View, type ViewProps } from \"nitro-ui-renderer\";\nimport { cn } from \"@/lib/utils\";\n\n// Types\nexport type SeparatorProps = ViewProps & VariantProps<typeof separatorVariants>;\n\n// Components\nexport const Separator = ({\n  className,\n  orientation,\n  thickness,\n  ...props\n}: SeparatorProps) => {\n  return (\n    <View\n      className={cn(separatorVariants({ className, orientation, thickness }))}\n      {...props}\n    />\n  );\n};\n\n// Styles\nconst separatorVariants = cva(\"bg-border\", {\n  compoundVariants: [\n    {\n      class: \"h-px\",\n      orientation: \"horizontal\",\n      thickness: \"thin\",\n    },\n    {\n      class: \"h-1\",\n      orientation: \"horizontal\",\n      thickness: \"thick\",\n    },\n    {\n      class: \"w-px\",\n      orientation: \"vertical\",\n      thickness: \"thin\",\n    },\n    {\n      class: \"w-1\",\n      orientation: \"vertical\",\n      thickness: \"thick\",\n    },\n  ],\n  defaultVariants: {\n    orientation: \"horizontal\",\n    thickness: \"thin\",\n  },\n  variants: {\n    orientation: {\n      horizontal: \"w-full\",\n      vertical: \"h-full\",\n    },\n    thickness: {\n      thick: \"\",\n      thin: \"\",\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/separator.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

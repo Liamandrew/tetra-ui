@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "title": "Badge",
+  "description": "Displays a badge.",
+  "dependencies": [
+    "class-variance-authority",
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/badge.tsx",
+      "content": "import { cva, type VariantProps } from \"class-variance-authority\";\nimport { Text, type TextProps, View, type ViewProps } from \"nitro-ui-renderer\";\nimport {\n  Children,\n  cloneElement,\n  createContext,\n  useContext,\n  useMemo,\n} from \"react\";\nimport { cn } from \"@/lib/utils\";\n\n// Types\ntype InternalBadgeContextType = VariantProps<typeof badgeVariants>;\n\ntype BadgeTextProps = Omit<TextProps, \"iosRenderer\" | \"numberOfLines\"> & {\n  iosRenderer?: \"core-text\" | \"label\";\n  numberOfLines?: 1;\n};\n\ntype BadgeIconProps = {\n  children: React.ReactNode;\n  className?: string;\n};\n\nexport type BadgeProps = ViewProps &\n  InternalBadgeContextType & {\n    children: React.ReactNode;\n  };\n\n// Context\nconst BadgeContext = createContext<InternalBadgeContextType | null>(null);\n\nconst useBadgeContext = () => {\n  const context = useContext(BadgeContext);\n  if (!context) {\n    throw new Error(\"useBadgeContext must be used within a Badge component\");\n  }\n  return context;\n};\n\n// Components\nexport const Badge = ({\n  children,\n  className,\n  variant,\n  ...props\n}: BadgeProps) => {\n  const ctx = useMemo(() => ({ variant }), [variant]);\n\n  return (\n    <BadgeContext.Provider value={ctx}>\n      <View className={cn(badgeVariants({ className, variant }))} {...props}>\n        {Children.map(children, (child) => {\n          if (typeof child === \"string\") {\n            return <BadgeText>{child}</BadgeText>;\n          }\n\n          return child;\n        })}\n      </View>\n    </BadgeContext.Provider>\n  );\n};\n\nexport const BadgeText = ({\n  className,\n  iosRenderer = \"core-text\",\n  numberOfLines = 1,\n  ...props\n}: BadgeTextProps) => {\n  const ctx = useBadgeContext();\n\n  return (\n    <Text\n      {...props}\n      className={cn(badgeTextVariants(ctx), className)}\n      iosRenderer={iosRenderer}\n      lineHeight={undefined}\n      numberOfLines={numberOfLines}\n    />\n  );\n};\n\nexport const BadgeIcon = ({\n  children,\n  className,\n  ...props\n}: BadgeIconProps) => {\n  const ctx = useBadgeContext();\n  const child = Children.only(children);\n\n  if (!child) {\n    if (__DEV__) {\n      throw new Error(\"BadgeIcon expects a single React element as children\");\n    }\n    return null;\n  }\n\n  return cloneElement(child as React.ReactElement<{ className?: string }>, {\n    ...props,\n    className: cn(badgeIconVariants(ctx), className),\n  });\n};\n\n// Styles\nconst badgeVariants = cva(\n  \"border-border flex shrink-0 flex-row items-center justify-center gap-1.5 self-start overflow-hidden rounded-md border px-2 py-1\",\n  {\n    defaultVariants: {\n      variant: \"default\",\n    },\n    variants: {\n      variant: {\n        default: \"bg-primary border-transparent\",\n        destructive: \"bg-destructive border-transparent\",\n        outline: \"bg-transparent\",\n        secondary: \"bg-secondary border-transparent\",\n      },\n    },\n  }\n);\n\nconst badgeTextVariants = cva(\"text-sm font-semibold\", {\n  defaultVariants: {\n    variant: \"default\",\n  },\n  variants: {\n    variant: {\n      default: \"text-primary-foreground\",\n      destructive: \"text-white\",\n      outline: \"text-foreground\",\n      secondary: \"text-secondary-foreground\",\n    },\n  },\n});\n\nconst badgeIconVariants = cva(\"size-4\", {\n  defaultVariants: {\n    variant: \"default\",\n  },\n  variants: {\n    variant: {\n      default: \"text-primary-foreground\",\n      destructive: \"text-white\",\n      outline: \"text-foreground\",\n      secondary: \"text-secondary-foreground\",\n    },\n  },\n});\n",
+      "type": "registry:ui",
+      "target": "@ui/badge.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

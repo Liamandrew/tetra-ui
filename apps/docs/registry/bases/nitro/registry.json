@@ -4,6 +4,48 @@
   "homepage": "https://tetra-ui.com",
   "items": [
     {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "Displays a callout for user attention.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": ["@tetra-ui/slots"],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "An image element with a fallback for representing the user.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Displays a badge.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -37,6 +79,48 @@
       ]
     },
     {
+      "name": "chip",
+      "type": "registry:ui",
+      "title": "Chip",
+      "description": "A compact interactive pill element.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/chip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "type": "registry:ui",
+      "title": "Empty",
+      "description": "Displays an empty state placeholder.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": ["@tetra-ui/text"],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/empty.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "heading",
+      "type": "registry:ui",
+      "title": "Heading",
+      "description": "Displays a typographic heading with level variants.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/heading.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "icons",
       "type": "registry:ui",
       "title": "Icons",
@@ -50,6 +134,20 @@
         },
         {
           "path": "../../packages/tetra-ui/src/bases/nitro/components/icons/styled-icon.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "inline-list",
+      "type": "registry:ui",
+      "title": "Inline List",
+      "description": "A grouped list of interactive rows with optional icons, descriptions, and separators.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": ["@tetra-ui/text"],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/inline-list.tsx",
           "type": "registry:ui"
         }
       ]
@@ -74,6 +172,48 @@
       ]
     },
     {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "Renders an accessible form label.",
+      "dependencies": ["nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "search-input",
+      "type": "registry:ui",
+      "title": "Search Input",
+      "description": "A text input pre-configured with a leading search icon.",
+      "dependencies": [],
+      "registryDependencies": ["@tetra-ui/icons", "@tetra-ui/input"],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/search-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "title": "Separator",
+      "description": "Visually separates content horizontally or vertically.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "slots",
       "type": "registry:lib",
       "title": "Slots",
@@ -83,6 +223,20 @@
         {
           "path": "../../packages/tetra-ui/src/shared/slots.ts",
           "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "stack",
+      "type": "registry:ui",
+      "title": "Stack",
+      "description": "A flex layout container with direction and gap variants.",
+      "dependencies": ["class-variance-authority", "nitro-ui-renderer"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/nitro/components/stack.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -119,7 +273,7 @@
       "type": "registry:ui",
       "title": "Text Input",
       "description": "A single-line text input with support for leading and trailing addons.",
-      "dependencies": ["nitro-ui-renderer"],
+      "dependencies": [],
       "registryDependencies": ["@tetra-ui/input"],
       "files": [
         {

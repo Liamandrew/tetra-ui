@@ -1,3 +1,4 @@
+export { HeaderActions } from "./header-actions";
 export {
   NativeActivityIndicator,
   type NativeActivityIndicatorProps,
