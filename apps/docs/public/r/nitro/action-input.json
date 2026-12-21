@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-input",
+  "title": "Action Input",
+  "description": "A component that allows a user to trigger an action and displays a value attached to the action.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [
+    "@tetra-ui/icons",
+    "@tetra-ui/input",
+    "@tetra-ui/text"
+  ],
+  "files": [
+    {
+      "path": "ui/action-input.tsx",
+      "content": "import { View } from \"nitro-ui-renderer\";\nimport { cn } from \"@/lib/utils\";\nimport { ChevronRightIcon } from \"@/components/ui/icons\";\nimport {\n  InputAddon,\n  type InputAddonChildren,\n  InputAddonIcon,\n  InputGroup,\n  type InputGroupProps,\n  useInputAddons,\n} from \"@/components/ui/input\";\nimport { Text } from \"@/components/ui/text\";\n\n// Types\nexport type ActionInputProps = Omit<InputGroupProps, \"children\"> & {\n  value?: string;\n  placeholder: string;\n  children?: InputAddonChildren;\n};\n\n// Components\nexport const ActionInput = ({\n  value,\n  placeholder,\n  children,\n  className,\n  disabled,\n  invalid,\n  focused,\n  ...props\n}: ActionInputProps) => {\n  const { startAddons, endAddons, groupClassName } = useInputAddons(children);\n\n  return (\n    <InputGroup\n      {...props}\n      className={cn(groupClassName, \"pr-0\", className)}\n      disabled={disabled}\n      focused={focused}\n      invalid={invalid}\n    >\n      {startAddons}\n\n      <View className=\"grow justify-center\">\n        {value ? (\n          <Text\n            className=\"text-foreground text-base\"\n            iosRenderer=\"core-text\"\n            lineHeight={undefined}\n            numberOfLines={1}\n          >\n            {value}\n          </Text>\n        ) : (\n          <Text\n            className=\"text-muted-foreground text-base\"\n            iosRenderer=\"core-text\"\n            lineHeight={undefined}\n            numberOfLines={1}\n          >\n            {placeholder}\n          </Text>\n        )}\n      </View>\n\n      {endAddons.length ? (\n        endAddons\n      ) : (\n        <InputAddon align=\"inline-end\">\n          <InputAddonIcon>\n            <ChevronRightIcon />\n          </InputAddonIcon>\n        </InputAddon>\n      )}\n    </InputGroup>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/action-input.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

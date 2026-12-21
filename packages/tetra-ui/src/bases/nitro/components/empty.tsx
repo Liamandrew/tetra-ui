@@ -70,10 +70,7 @@ export const EmptyMediaIcon = ({
 export const EmptyTitle = ({ className, ...props }: TextProps) => {
   return (
     <Text
-      className={cn(
-        "text-center text-base font-medium tracking-tight",
-        className
-      )}
+      className={cn("text-center text-base font-medium", className)}
       {...props}
     />
   );

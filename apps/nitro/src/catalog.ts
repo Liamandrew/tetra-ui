@@ -1,9 +1,24 @@
 export const componentGroups = {
   Actions: ["button"],
-  Forms: ["label", "search-input", "switch", "text-input"],
-  Layout: ["card", "inline-list", "separator"],
+  Forms: [
+    "action-input",
+    "checkbox",
+    "choicebox",
+    "form",
+    "label",
+    "otp-input",
+    "password-input",
+    "radio",
+    "search-input",
+    "segmented-control",
+    "slider",
+    "switch",
+    "text-input",
+    "textarea-input",
+  ],
+  Layout: ["accordion", "card", "inline-list", "separator"],
   Display: ["avatar", "badge", "chip", "heading"],
-  Feedback: ["alert", "empty"],
+  Feedback: ["alert", "empty", "progress", "skeleton"],
 } as const;
 
 export type ComponentGroupName = keyof typeof componentGroups;

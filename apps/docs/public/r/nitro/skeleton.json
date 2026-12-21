@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "A pulsing placeholder for loading content.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/skeleton.tsx",
+      "content": "import {\n  AnimationCurve,\n  View,\n  type ViewProps,\n  type ViewRef,\n} from \"nitro-ui-renderer\";\nimport { useEffect, useRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\n// Constants\nconst MIN_OPACITY = 0.4;\nconst MAX_OPACITY = 1;\nconst PULSE_DURATION_SEC = 0.9;\nconst PULSE_INTERVAL_MS = 900;\n\n// Types\nexport type SkeletonGroupProps = ViewProps;\nexport type SkeletonProps = ViewProps;\n\n// Components\nexport const SkeletonGroup = ({ className, ...props }: SkeletonGroupProps) => {\n  return <View className={cn(\"flex flex-col gap-3\", className)} {...props} />;\n};\n\nexport const Skeleton = ({ className, ...props }: SkeletonProps) => {\n  const viewRef = useRef<ViewRef | null>(null);\n\n  useEffect(() => {\n    let active = true;\n    let dim = true;\n\n    const pulse = () => {\n      const view = viewRef.current;\n      if (!(active && view)) {\n        return;\n      }\n      const nextOpacity = dim ? MIN_OPACITY : MAX_OPACITY;\n      dim = !dim;\n      const animator = view.animate(\n        PULSE_DURATION_SEC,\n        AnimationCurve.EaseInOut,\n        () => {\n          view.opacity = nextOpacity;\n        }\n      );\n      animator.startAnimation();\n    };\n\n    pulse();\n    const interval = setInterval(pulse, PULSE_INTERVAL_MS);\n\n    return () => {\n      active = false;\n      clearInterval(interval);\n    };\n  }, []);\n\n  return (\n    <View\n      className={cn(\"bg-accent w-full rounded-md\", className)}\n      ref={viewRef}\n      {...props}\n    />\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/skeleton.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

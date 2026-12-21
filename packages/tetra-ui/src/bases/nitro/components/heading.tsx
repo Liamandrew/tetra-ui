@@ -27,7 +27,7 @@ export const Heading = ({
 };
 
 // Styles
-const headingVariants = cva("text-foreground font-bold tracking-tight", {
+const headingVariants = cva("text-foreground font-bold", {
   defaultVariants: {
     level: "1",
   },

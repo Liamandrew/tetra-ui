@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "textarea-input",
+  "title": "Textarea Input",
+  "description": "A multi-line text input inside an animated focus ring.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [
+    "@tetra-ui/input"
+  ],
+  "files": [
+    {
+      "path": "ui/textarea-input.tsx",
+      "content": "import {\n  TextInput as NitroTextInput,\n  type TextInputProps as NitroTextInputProps,\n  type TextInputRef,\n  useKeyboardInset,\n} from \"nitro-ui-renderer\";\nimport { useCallback, useEffect, useMemo, useRef, useState } from \"react\";\nimport { cn, mergeRefs } from \"@/lib/utils\";\nimport { InputGroup } from \"@/components/ui/input\";\n\n// Types\nexport type TextareaInputProps = Omit<NitroTextInputProps, \"multiline\"> & {\n  value?: string;\n  onChangeText?: (text: string) => void;\n  onFocus?: () => void;\n  onBlur?: () => void;\n  disabled?: boolean;\n  invalid?: boolean;\n};\n\n// Components\nexport const TextareaInput = ({\n  ref,\n  value,\n  defaultValue,\n  onChangeText,\n  onTextChanged,\n  onSelectionChanged,\n  onFocus,\n  onBlur,\n  disabled,\n  invalid,\n  className,\n  isUserInteractionEnabled,\n  ...props\n}: TextareaInputProps) => {\n  const [isFocused, setIsFocused] = useState(false);\n  const internalRef = useRef<TextInputRef | null>(null);\n  const isFocusedRef = useRef(false);\n  const keyboardInset = useKeyboardInset();\n\n  const mergedRef = useMemo(() => mergeRefs(internalRef, ref), [ref]);\n\n  useEffect(() => {\n    if (value !== undefined && internalRef.current) {\n      internalRef.current.setText(value);\n    }\n  }, [value]);\n\n  const syncFocus = useCallback(() => {\n    const nextFocused = Boolean(internalRef.current?.isFocused);\n    if (nextFocused !== isFocusedRef.current) {\n      isFocusedRef.current = nextFocused;\n      setIsFocused(nextFocused);\n      if (nextFocused) {\n        onFocus?.();\n      } else {\n        onBlur?.();\n      }\n    }\n  }, [onBlur, onFocus]);\n\n  useEffect(() => {\n    if (keyboardInset >= 0) {\n      syncFocus();\n    }\n  }, [keyboardInset, syncFocus]);\n\n  const handlePress = useCallback(() => {\n    internalRef.current?.focus();\n    syncFocus();\n  }, [syncFocus]);\n\n  const handleTextChanged = useCallback<\n    NonNullable<NitroTextInputProps[\"onTextChanged\"]>\n  >(\n    (change) => {\n      syncFocus();\n      onTextChanged?.(change);\n      onChangeText?.(change.text);\n    },\n    [onChangeText, onTextChanged, syncFocus]\n  );\n\n  const handleSelectionChanged = useCallback<\n    NonNullable<NitroTextInputProps[\"onSelectionChanged\"]>\n  >(\n    (change) => {\n      syncFocus();\n      onSelectionChanged?.(change);\n    },\n    [onSelectionChanged, syncFocus]\n  );\n\n  return (\n    <InputGroup\n      className=\"items-stretch py-2.5\"\n      disabled={disabled}\n      focused={isFocused}\n      invalid={invalid}\n      onPress={handlePress}\n    >\n      <NitroTextInput\n        {...props}\n        className={cn(\n          \"text-foreground min-h-24 w-full grow text-base font-normal\",\n          className\n        )}\n        defaultValue={value ?? defaultValue}\n        isUserInteractionEnabled={disabled ? false : isUserInteractionEnabled}\n        multiline\n        onSelectionChanged={handleSelectionChanged}\n        onTextChanged={handleTextChanged}\n        ref={mergedRef}\n      />\n    </InputGroup>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/textarea-input.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

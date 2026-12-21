@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "A control that allows users to toggle between checked and unchecked states.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [
+    "@tetra-ui/icons",
+    "@tetra-ui/input",
+    "@tetra-ui/text"
+  ],
+  "files": [
+    {
+      "path": "ui/checkbox.tsx",
+      "content": "import {\n  AnimationCurve,\n  View,\n  type ViewProps,\n  type ViewRef,\n} from \"nitro-ui-renderer\";\nimport { useEffect, useRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\nimport { CheckIcon } from \"@/components/ui/icons\";\nimport { InputGroup, type InputGroupProps } from \"@/components/ui/input\";\nimport { Text } from \"@/components/ui/text\";\n\n// Types\nexport type CheckboxProps = Omit<ViewProps, \"children\"> & {\n  checked?: boolean;\n  invalid?: boolean;\n};\n\nexport type CheckboxInputProps = Omit<InputGroupProps, \"children\"> & {\n  checked?: boolean;\n  invalid?: boolean;\n  children: React.ReactNode;\n};\n\n// Components\nexport const Checkbox = ({\n  className,\n  checked = false,\n  invalid,\n  ...props\n}: CheckboxProps) => {\n  const fillRef = useRef<ViewRef | null>(null);\n  const hasMountedRef = useRef<boolean>(false);\n\n  useEffect(() => {\n    const fill = fillRef.current;\n    if (!fill) {\n      return;\n    }\n\n    const targetOpacity = checked ? 1 : 0;\n    const targetScale = checked ? 1 : 0.75;\n\n    if (!hasMountedRef.current) {\n      hasMountedRef.current = true;\n      fill.opacity = targetOpacity;\n      fill.setScale(targetScale, targetScale, 1);\n      return;\n    }\n\n    const animator = fill.animate(0.16, AnimationCurve.EaseOut, () => {\n      fill.opacity = targetOpacity;\n      fill.setScale(targetScale, targetScale, 1);\n    });\n    animator.startAnimation();\n  }, [checked]);\n\n  return (\n    <View\n      {...props}\n      className={cn(\n        \"border-input dark:bg-input/30 relative size-6 shrink-0 items-center justify-center overflow-hidden rounded-lg border\",\n        checked && \"border-primary\",\n        invalid && \"border-destructive\",\n        className\n      )}\n    >\n      <View\n        className=\"bg-primary absolute -inset-px items-center justify-center\"\n        isUserInteractionEnabled={false}\n        ref={fillRef}\n      >\n        <CheckIcon className=\"text-primary-foreground size-4\" />\n      </View>\n    </View>\n  );\n};\n\nexport const CheckboxInput = ({\n  className,\n  checked,\n  invalid,\n  children,\n  disabled,\n  focused,\n  ...props\n}: CheckboxInputProps) => {\n  return (\n    <InputGroup\n      {...props}\n      className={className}\n      disabled={disabled}\n      focused={focused}\n      invalid={invalid}\n    >\n      <Checkbox checked={checked} invalid={invalid} />\n      {typeof children === \"string\" ? (\n        <Text className=\"text-foreground text-base\">{children}</Text>\n      ) : (\n        children\n      )}\n    </InputGroup>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/checkbox.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slider",
+  "title": "Slider",
+  "description": "A native slider backed by UISlider on iOS and SeekBar on Android.",
+  "dependencies": [
+    "@tetra-ui/nitro-primitives",
+    "uniwind"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/slider.tsx",
+      "content": "import {\n  NativeSlider,\n  type NativeSliderProps,\n} from \"@tetra-ui/nitro-primitives\";\nimport { useCSSVariable } from \"uniwind\";\n\n// Types\nexport type SliderProps = NativeSliderProps;\n\n// Components\nexport function Slider({\n  max = 100,\n  min = 0,\n  step = 1,\n  tintColor,\n  layout,\n  ...props\n}: SliderProps) {\n  const primaryColor = useCSSVariable(\"--color-primary\") as string | undefined;\n\n  return (\n    <NativeSlider\n      layout={{ width: \"100%\", ...layout }}\n      max={max}\n      min={min}\n      step={step}\n      tintColor={tintColor ?? primaryColor}\n      {...props}\n    />\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/slider.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

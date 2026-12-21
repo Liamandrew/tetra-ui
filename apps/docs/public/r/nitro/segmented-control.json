@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control",
+  "title": "Segmented Control",
+  "description": "A native segmented control backed by UISegmentedControl on iOS.",
+  "dependencies": [
+    "@tetra-ui/nitro-primitives"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/segmented-control.tsx",
+      "content": "import { NativeSegmentedControl } from \"@tetra-ui/nitro-primitives\";\nimport { Children, isValidElement, useMemo, useState } from \"react\";\n\n// Types\nexport type SegmentedControlProps = {\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  disabled?: boolean;\n  className?: string;\n  children: React.ReactNode;\n};\n\nexport type SegmentedControlItemProps = {\n  value: string;\n  children?: React.ReactNode;\n};\n\nexport type SegmentedControlItemLabelProps = {\n  children: string;\n};\n\ntype ExtractedItem = {\n  value: string;\n  label: string;\n};\n\n// Helpers\nconst extractLabel = (children: React.ReactNode, fallback: string): string => {\n  let label = fallback;\n  Children.forEach(children, (child) => {\n    if (typeof child === \"string\") {\n      label = child;\n      return;\n    }\n    if (\n      isValidElement<{ children?: React.ReactNode }>(child) &&\n      child.type === SegmentedControlItemLabel &&\n      typeof child.props.children === \"string\"\n    ) {\n      label = child.props.children;\n    }\n  });\n  return label;\n};\n\nconst extractItems = (children: React.ReactNode): ExtractedItem[] => {\n  const items: ExtractedItem[] = [];\n  Children.forEach(children, (child) => {\n    if (\n      isValidElement<SegmentedControlItemProps>(child) &&\n      child.type === SegmentedControlItem\n    ) {\n      items.push({\n        label: extractLabel(child.props.children, child.props.value),\n        value: child.props.value,\n      });\n    }\n  });\n  return items;\n};\n\n// Components\nexport const SegmentedControlItemLabel = (\n  _: SegmentedControlItemLabelProps\n) => {\n  return null;\n};\n\nexport const SegmentedControlItem = (_: SegmentedControlItemProps) => {\n  return null;\n};\n\nexport const SegmentedControl = ({\n  value: valueProp,\n  defaultValue,\n  onValueChange,\n  disabled = false,\n  className,\n  children,\n}: SegmentedControlProps) => {\n  const items = useMemo(() => extractItems(children), [children]);\n  const [internalValue, setInternalValue] = useState(\n    defaultValue ?? items[0]?.value ?? \"\"\n  );\n\n  const isControlled = valueProp !== undefined;\n  const value = isControlled ? valueProp : internalValue;\n  const selectedIndex = Math.max(\n    0,\n    items.findIndex((item) => item.value === value)\n  );\n  const labels = useMemo(() => items.map((item) => item.label), [items]);\n\n  const handleChange = (index: number) => {\n    const next = items[index];\n    if (!next) {\n      return;\n    }\n    if (!isControlled) {\n      setInternalValue(next.value);\n    }\n    onValueChange?.(next.value);\n  };\n\n  return (\n    <NativeSegmentedControl\n      className={className}\n      disabled={disabled}\n      layout={{ height: 32, width: \"100%\" }}\n      onChange={handleChange}\n      selectedIndex={selectedIndex}\n      values={labels}\n    />\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/segmented-control.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

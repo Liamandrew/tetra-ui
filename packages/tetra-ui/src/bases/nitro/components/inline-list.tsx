@@ -174,7 +174,7 @@ export const InlineList = ({
   return (
     <View className={cn("flex w-full flex-col gap-1", className)} {...props}>
       {title ? (
-        <Text className="text-muted-foreground px-4 text-xs tracking-wide">
+        <Text className="text-muted-foreground px-4 text-xs">
           {title.toUpperCase()}
         </Text>
       ) : null}

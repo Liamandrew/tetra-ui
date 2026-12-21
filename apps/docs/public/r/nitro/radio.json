@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio",
+  "title": "Radio",
+  "description": "A circular radio selection indicator with spring animation.",
+  "dependencies": [
+    "nitro-ui-renderer"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "ui/radio.tsx",
+      "content": "import {\n  AnimationCurve,\n  View,\n  type ViewProps,\n  type ViewRef,\n} from \"nitro-ui-renderer\";\nimport { useEffect, useRef } from \"react\";\nimport { cn } from \"@/lib/utils\";\n\n// Types\nexport type RadioProps = Omit<ViewProps, \"children\"> & {\n  checked?: boolean;\n  invalid?: boolean;\n};\n\n// Components\nexport const Radio = ({\n  className,\n  checked = false,\n  invalid,\n  ...props\n}: RadioProps) => {\n  const fillRef = useRef<ViewRef | null>(null);\n  const dotRef = useRef<ViewRef | null>(null);\n  const hasMountedRef = useRef<boolean>(false);\n\n  useEffect(() => {\n    const fill = fillRef.current;\n    const dot = dotRef.current;\n    if (!(fill && dot)) {\n      return;\n    }\n\n    const targetOpacity = checked ? 1 : 0;\n    const targetScale = checked ? 1 : 0.2;\n\n    if (!hasMountedRef.current) {\n      hasMountedRef.current = true;\n      fill.opacity = targetOpacity;\n      dot.opacity = targetOpacity;\n      dot.setScale(targetScale, targetScale, 1);\n      return;\n    }\n\n    const fillAnim = fill.animate(0.16, AnimationCurve.EaseOut, () => {\n      fill.opacity = targetOpacity;\n    });\n    fillAnim.startAnimation();\n\n    const dotAnim = dot.animateSpring(0.24, 0.72, () => {\n      dot.opacity = targetOpacity;\n      dot.setScale(targetScale, targetScale, 1);\n    });\n    dotAnim.startAnimation();\n  }, [checked]);\n\n  return (\n    <View\n      {...props}\n      className={cn(\n        \"border-input dark:bg-input/30 relative size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border\",\n        checked && \"border-primary\",\n        invalid && \"border-destructive\",\n        className\n      )}\n    >\n      <View\n        className=\"bg-primary absolute inset-0 items-center justify-center rounded-full\"\n        isUserInteractionEnabled={false}\n        ref={fillRef}\n      >\n        <View\n          className=\"bg-primary-foreground size-2 rounded-full\"\n          isUserInteractionEnabled={false}\n          ref={dotRef}\n        />\n      </View>\n    </View>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/radio.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

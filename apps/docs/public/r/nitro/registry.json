@@ -4,6 +4,47 @@
   "homepage": "https://tetra-ui.com",
   "items": [
     {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "A vertically stacked set of interactive headings that reveal associated content sections.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/icons",
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/accordion.tsx",
+          "type": "registry:ui",
+          "target": "@ui/accordion.tsx"
+        }
+      ]
+    },
+    {
+      "name": "action-input",
+      "type": "registry:ui",
+      "title": "Action Input",
+      "description": "A component that allows a user to trigger an action and displays a value attached to the action.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/icons",
+        "@tetra-ui/input",
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/action-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/action-input.tsx"
+        }
+      ]
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",
@@ -97,6 +138,27 @@
       ]
     },
     {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A control that allows users to toggle between checked and unchecked states.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/icons",
+        "@tetra-ui/input",
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/checkbox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/checkbox.tsx"
+        }
+      ]
+    },
+    {
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
@@ -111,6 +173,29 @@
           "path": "ui/chip.tsx",
           "type": "registry:ui",
           "target": "@ui/chip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "choicebox",
+      "type": "registry:ui",
+      "title": "Choicebox",
+      "description": "A selectable card group supporting single and multiple selection.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/checkbox",
+        "@tetra-ui/input",
+        "@tetra-ui/radio",
+        "@tetra-ui/stack",
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/choicebox.tsx",
+          "type": "registry:ui",
+          "target": "@ui/choicebox.tsx"
         }
       ]
     },
@@ -131,6 +216,27 @@
           "path": "ui/empty.tsx",
           "type": "registry:ui",
           "target": "@ui/empty.tsx"
+        }
+      ]
+    },
+    {
+      "name": "form",
+      "type": "registry:ui",
+      "title": "Form",
+      "description": "Form field wrappers integrated with react-hook-form.",
+      "dependencies": [
+        "nitro-ui-renderer",
+        "react-hook-form"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/label",
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/form.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form.tsx"
         }
       ]
     },
@@ -236,6 +342,82 @@
       ]
     },
     {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OTP Input",
+      "description": "A segmented one-time passcode input with animated focus slots.",
+      "dependencies": [
+        "@tetra-ui/nitro-primitives",
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/otp-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/otp-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "Password Input",
+      "description": "A text input with a visibility toggle for passwords.",
+      "dependencies": [],
+      "registryDependencies": [
+        "@tetra-ui/icons",
+        "@tetra-ui/input",
+        "@tetra-ui/text-input"
+      ],
+      "files": [
+        {
+          "path": "ui/password-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/password-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Displays an indicator showing completion progress in linear or stepped mode.",
+      "dependencies": [
+        "class-variance-authority",
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/progress.tsx",
+          "type": "registry:ui",
+          "target": "@ui/progress.tsx"
+        }
+      ]
+    },
+    {
+      "name": "radio",
+      "type": "registry:ui",
+      "title": "Radio",
+      "description": "A circular radio selection indicator with spring animation.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/radio.tsx",
+          "type": "registry:ui",
+          "target": "@ui/radio.tsx"
+        }
+      ]
+    },
+    {
       "name": "search-input",
       "type": "registry:ui",
       "title": "Search Input",
@@ -254,6 +436,23 @@
       ]
     },
     {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "A native segmented control backed by UISegmentedControl on iOS.",
+      "dependencies": [
+        "@tetra-ui/nitro-primitives"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "@ui/segmented-control.tsx"
+        }
+      ]
+    },
+    {
       "name": "separator",
       "type": "registry:ui",
       "title": "Separator",
@@ -268,6 +467,41 @@
           "path": "ui/separator.tsx",
           "type": "registry:ui",
           "target": "@ui/separator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A pulsing placeholder for loading content.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "@ui/skeleton.tsx"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A native slider backed by UISlider on iOS and SeekBar on Android.",
+      "dependencies": [
+        "@tetra-ui/nitro-primitives",
+        "uniwind"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "ui/slider.tsx",
+          "type": "registry:ui",
+          "target": "@ui/slider.tsx"
         }
       ]
     },
@@ -352,6 +586,25 @@
           "path": "ui/text-input.tsx",
           "type": "registry:ui",
           "target": "@ui/text-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "textarea-input",
+      "type": "registry:ui",
+      "title": "Textarea Input",
+      "description": "A multi-line text input inside an animated focus ring.",
+      "dependencies": [
+        "nitro-ui-renderer"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/input"
+      ],
+      "files": [
+        {
+          "path": "ui/textarea-input.tsx",
+          "type": "registry:ui",
+          "target": "@ui/textarea-input.tsx"
         }
       ]
     }

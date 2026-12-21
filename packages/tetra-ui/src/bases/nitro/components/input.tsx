@@ -6,7 +6,8 @@ import {
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   AnimationCurve,
-  TapGestureRecognizer,
+  GestureRecognizerState,
+  LongPressGestureRecognizer,
   View,
   type ViewProps,
   type ViewRef,
@@ -122,13 +123,17 @@ export const InputGroup = ({
 }: InputGroupProps) => {
   const onPressRef = useRef(onPress);
   const disabledRef = useRef(disabled);
+  const focusedRef = useRef(focused);
   const ringRef = useRef<ViewRef | null>(null);
+  const pressedFillRef = useRef<ViewRef | null>(null);
   const hasMountedRef = useRef<boolean>(false);
 
   onPressRef.current = onPress;
   disabledRef.current = disabled;
+  focusedRef.current = focused;
 
   const showRing = Boolean(invalid || focused);
+  const isPressable = Boolean(onPress);
 
   useEffect(() => {
     const ring = ringRef.current;
@@ -141,6 +146,9 @@ export const InputGroup = ({
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
       ring.opacity = targetOpacity;
+      if (pressedFillRef.current) {
+        pressedFillRef.current.opacity = 0;
+      }
       return;
     }
 
@@ -150,46 +158,90 @@ export const InputGroup = ({
     animator.startAnimation();
   }, [showRing]);
 
-  const tapGesture = useMemo(() => {
-    const recognizer = new TapGestureRecognizer();
-    recognizer.onTap = () => {
+  useEffect(() => {
+    if ((!isPressable || disabled || focused) && pressedFillRef.current) {
+      pressedFillRef.current.opacity = 0;
+    }
+  }, [disabled, focused, isPressable]);
+
+  const pressGesture = useMemo(() => {
+    const animateFill = (pressed: boolean) => {
+      const fill = pressedFillRef.current;
+      if (!fill) {
+        return;
+      }
+      const animator = fill.animate(
+        pressed ? 0.06 : 0.14,
+        AnimationCurve.EaseOut,
+        () => {
+          fill.opacity = pressed ? 1 : 0;
+        }
+      );
+      animator.startAnimation();
+    };
+
+    const recognizer = new LongPressGestureRecognizer();
+    recognizer.minimumPressDuration = 0;
+    recognizer.allowableMovement = 14;
+    recognizer.onLongPress = ({ state }) => {
       if (disabledRef.current) {
         return;
       }
-      onPressRef.current?.();
+      if (state === GestureRecognizerState.Began) {
+        if (!focusedRef.current) {
+          animateFill(true);
+        }
+      } else if (
+        state === GestureRecognizerState.Ended ||
+        state === GestureRecognizerState.Cancelled ||
+        state === GestureRecognizerState.Failed
+      ) {
+        animateFill(false);
+        if (state === GestureRecognizerState.Ended) {
+          onPressRef.current?.();
+        }
+      }
     };
     return recognizer;
   }, []);
 
   useEffect(() => {
-    tapGesture.isEnabled = !disabled && Boolean(onPress);
-  }, [disabled, onPress, tapGesture]);
+    pressGesture.isEnabled = !disabled && isPressable;
+  }, [disabled, isPressable, pressGesture]);
 
   useEffect(() => {
     return () => {
-      tapGesture.dispose();
+      pressGesture.dispose();
     };
-  }, [tapGesture]);
+  }, [pressGesture]);
 
   const combinedGestures = useMemo(() => {
     const list = [
-      ...(onPress ? [tapGesture] : []),
+      ...(isPressable ? [pressGesture] : []),
       ...(gestureRecognizers ?? []),
     ];
     return list.length > 0 ? list : undefined;
-  }, [gestureRecognizers, onPress, tapGesture]);
+  }, [gestureRecognizers, isPressable, pressGesture]);
 
   return (
     <View
       {...props}
       className={cn(
         inputSurfaceVariants({ disabled }),
-        "border-input items-center gap-2 border px-3 py-2",
+        "border-input items-center gap-2 overflow-hidden border px-3 py-2",
         className
       )}
       gestureRecognizers={combinedGestures}
       isUserInteractionEnabled={disabled ? false : isUserInteractionEnabled}
     >
+      {isPressable ? (
+        <View
+          className="bg-accent/90 dark:bg-accent/50 absolute inset-0 rounded-lg"
+          isUserInteractionEnabled={false}
+          ref={pressedFillRef}
+          style={{ opacity: 0 }}
+        />
+      ) : null}
       {children}
       <View
         className={cn(

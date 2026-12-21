@@ -369,6 +369,9 @@ importers:
       react:
         specifier: 'catalog:'
         version: 19.3.0
+      react-hook-form:
+        specifier: 'catalog:'
+        version: 7.94.0(@types/react@19.3.0)(react@19.3.0)
       uniwind:
         specifier: 1.15.0-alpha.0
         version: 1.15.0-alpha.0(@expo/metro-config@57.0.9(expo@58.1.4)(supports-color@8.1.1)(typescript@6.0.3))(metro-cache@0.88.2(supports-color@8.1.1))(metro-transform-worker@0.84.4(supports-color@8.1.1))(metro@0.88.2(supports-color@8.1.1))(nitro-ui-core@0.6.1)(nitro-ui-renderer@0.6.1(@types/react@19.3.0))(react-native@0.88.2(@babel/core@7.28.5(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tailwindcss@4.3.5)
