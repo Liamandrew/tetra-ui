@@ -1,0 +1,337 @@
+---
+title: Media Scrubber
+description: A draggable timeline for audio and video, with optional markers and a time tooltip.
+---
+
+<ComponentPreview name="media-scrubber" type="gif" />
+
+## Installation
+
+<Tabs defaultValue="cli">
+
+<TabsList>
+  <TabsTrigger value="cli">CLI</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```package-install
+npx shadcn@latest add @tetra-ui/media-scrubber
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```package-install
+npx expo install react-native-gesture-handler
+```
+
+<Step>Add [Text](/docs/components/text) for the tooltip.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="media-scrubber" title="components/ui/media-scrubber.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</Tabs>
+
+## Setup
+
+The scrubber uses the gesture hooks in React Native Gesture Handler 3. Wrap your app in `GestureHandlerRootView` or use the tetra-ui `ThemeProvider`, which already includes it.
+
+```tsx
+import type { PropsWithChildren } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
+export default function RootLayout({ children }: PropsWithChildren) {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>{children}</GestureHandlerRootView>
+  );
+}
+```
+
+## Usage
+
+```tsx
+import {
+  MediaScrubber,
+  MediaScrubberRange,
+  MediaScrubberThumb,
+  MediaScrubberTrack,
+} from "@/components/ui/media-scrubber";
+```
+
+```tsx
+<MediaScrubber
+  accessibilityLabel="Playback position"
+  max={duration}
+  onScrub={seek}
+  value={currentTime}
+>
+  <MediaScrubberTrack>
+    <MediaScrubberRange />
+  </MediaScrubberTrack>
+  <MediaScrubberThumb />
+</MediaScrubber>
+```
+
+`value` and `max` can use any unit, as long as they match your player. Seeking stays disabled until `max` is finite and positive. Update `value` as the media plays.
+
+For a general numeric setting such as volume, use [Slider](/docs/components/slider).
+
+## Composition
+
+```
+MediaScrubber
+├── MediaScrubberTrack
+│   ├── MediaScrubberBuffer
+│   └── MediaScrubberRange
+├── MediaScrubberMarker
+├── MediaScrubberThumb
+└── MediaScrubberTooltip
+```
+
+`MediaScrubber` handles the gestures and places its parts, which are all optional. Later parts draw on top of earlier ones. Leave out the thumb for a plain progress line that can still be dragged.
+
+## Markers
+
+Mark moments worth jumping to. A highlighted marker is taller and uses the primary color:
+
+```tsx
+{chapters.map((chapter) => (
+  <MediaScrubberMarker
+    highlighted={chapter.id === currentChapter.id}
+    key={chapter.id}
+    value={chapter.start}
+  />
+))}
+```
+
+## Tooltip
+
+`MediaScrubberTooltip` floats above the thumb while scrubbing and stays within the width of the scrubber. Pass a function to format the position:
+
+```tsx
+<MediaScrubberTooltip>{(value) => formatTime(value)}</MediaScrubberTooltip>
+```
+
+It can hold any content, such as a video thumbnail:
+
+```tsx
+<MediaScrubberTooltip className="p-0">
+  {(value) => <Thumbnail time={value} />}
+</MediaScrubberTooltip>
+```
+
+## Loaded media
+
+Add `MediaScrubberBuffer` before the range to show how much has loaded:
+
+```tsx
+<MediaScrubberTrack>
+  <MediaScrubberBuffer value={bufferedTime} />
+  <MediaScrubberRange />
+</MediaScrubberTrack>
+```
+
+## Custom parts
+
+`useMediaScrubber` returns the current position and whether the user is scrubbing. This thumb grows under the finger:
+
+```tsx
+function GrowingThumb() {
+  const { scrubbing } = useMediaScrubber();
+  return <MediaScrubberThumb className={scrubbing ? "size-6" : "size-4"} />;
+}
+```
+
+## Seeking
+
+Drags, taps, and screen reader steps all call `onScrubStart`, then `onScrub`, then `onScrubEnd`. A drag calls `onScrub` each time it moves.
+
+If an active drag is interrupted, the scrubber calls `onScrubCancel` instead of `onScrubEnd` and returns to the controlled `value`. Any seeks already made in `onScrub` still apply.
+
+To keep a paused video paused after seeking, remember whether it was playing when scrubbing began:
+
+```tsx
+import { useRef } from "react";
+
+// Inside your player component
+const wasPlaying = useRef(false);
+const resumePlayback = () => {
+  if (wasPlaying.current) player.play();
+};
+
+<MediaScrubber
+  accessibilityLabel="Playback position"
+  max={duration}
+  onScrub={seek}
+  onScrubStart={() => {
+    wasPlaying.current = player.playing;
+    player.pause();
+  }}
+  onScrubCancel={resumePlayback}
+  onScrubEnd={resumePlayback}
+  value={currentTime}
+>
+  ...
+</MediaScrubber>
+```
+
+If seeking is slow, such as with streamed video, leave out `onScrub` and seek once in `onScrubEnd`. The thumb still follows the finger, then returns to `value` on release, so set `value` to the final position straight away.
+
+## Accessibility
+
+Screen readers move the position by 5% at a time. Pass `onNext` and `onPrevious` to step between markers instead. To announce elapsed and total time, derive `accessibilityValueText` from the current position and duration on each render.
+
+## API Reference
+
+### MediaScrubber
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Current position.",
+      type: "number",
+      required: true,
+    },
+    max: {
+      description: "Length of the media.",
+      type: "number",
+      required: true,
+    },
+    accessibilityLabel: {
+      description: "What the timeline controls.",
+      type: "string",
+      required: true,
+    },
+    accessibilityValueText: {
+      description: "Read as the current position, such as \"1:24 of 3:10\".",
+      type: "string",
+    },
+    onScrub: {
+      description: "Called with the new position as it moves.",
+      type: "(value: number) => void",
+    },
+    onScrubStart: {
+      description: "Called when a drag, tap, or screen reader step begins.",
+      type: "() => void",
+    },
+    onScrubCancel: {
+      description: "Called instead of onScrubEnd when an active drag is interrupted.",
+      type: "() => void",
+    },
+    onScrubEnd: {
+      description: "Called with the final position when a drag, tap, or screen reader step finishes.",
+      type: "(value: number) => void",
+    },
+    onNext: {
+      description: "Replaces the 5% step screen readers take forward.",
+      type: "() => void",
+    },
+    onPrevious: {
+      description: "Replaces the 5% step screen readers take back.",
+      type: "() => void",
+    },
+    disabled: {
+      description: "Dims the scrubber and stops it from seeking.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### MediaScrubberTrack
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+### MediaScrubberRange
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. Fills the track up to the current position.
+
+### MediaScrubberBuffer
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    value: {
+      description: "How far the media has loaded.",
+      type: "number",
+      required: true,
+    },
+  }}
+/>
+
+### MediaScrubberMarker
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Position on the timeline.",
+      type: "number",
+      required: true,
+    },
+    highlighted: {
+      description: "Draws the marker taller and in the primary color.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### MediaScrubberThumb
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+### MediaScrubberTooltip
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    children: {
+      description: "Content, or a function that receives the position. Text is styled for you.",
+      type: "React.ReactNode | ((value: number) => React.ReactNode)",
+      required: true,
+    },
+  }}
+/>
+
+### useMediaScrubber
+
+Returns the state of the surrounding `MediaScrubber`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Position under the finger while scrubbing, otherwise the value prop.",
+      type: "number",
+    },
+    max: {
+      description: "Length of the media, or 0 until it is known.",
+      type: "number",
+    },
+    scrubbing: {
+      description: "Whether the user is dragging.",
+      type: "boolean",
+    },
+    disabled: {
+      description: "Whether the scrubber is disabled.",
+      type: "boolean",
+    },
+  }}
+/>

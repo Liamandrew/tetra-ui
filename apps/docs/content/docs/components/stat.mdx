@@ -1,0 +1,130 @@
+---
+title: Stat
+description: Displays a labelled figure with an optional unit and description.
+---
+
+<ComponentPreview name="stat" type="png" />
+
+## Installation
+
+<Tabs defaultValue="cli">
+
+<TabsList>
+  <TabsTrigger value="cli">CLI</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```package-install
+npx shadcn@latest add @tetra-ui/stat
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add [Text](/docs/components/text).</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="stat" title="components/ui/stat.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</Tabs>
+
+## Usage
+
+```tsx
+import {
+  Stat,
+  StatDescription,
+  StatLabel,
+  StatUnit,
+  StatValue,
+} from "@/components/ui/stat";
+```
+
+```tsx
+<Stat>
+  <StatLabel>Distance</StatLabel>
+  <StatValue>
+    8.4 <StatUnit>km</StatUnit>
+  </StatValue>
+  <StatDescription>+1.2 this week</StatDescription>
+</Stat>
+```
+
+## Composition
+
+```
+Stat
+├── StatLabel
+├── StatValue
+│   └── StatUnit
+└── StatDescription
+```
+
+Parts stack in the order you write them, so put `StatValue` first to lead with the figure.
+
+## Unit
+
+Nest `StatUnit` inside `StatValue`. It sits on the same baseline and shrinks with the value when space is tight. Style it with `className`:
+
+```tsx
+<StatValue className="text-4xl">
+  72 <StatUnit className="text-primary text-xl">bpm</StatUnit>
+</StatValue>
+```
+
+A unit can also go before the value, such as a currency symbol.
+
+## In a row
+
+Use [Stack](/docs/components/stack) to give each `Stat` an equal share of a row. Labels and values stay on one line and shrink to fit.
+
+```tsx
+import { Stack } from "@/components/ui/stack";
+
+<Stack direction="row" gap="md">
+  <Stat>
+    <StatLabel>Distance</StatLabel>
+    <StatValue>
+      8.4 <StatUnit>km</StatUnit>
+    </StatValue>
+  </Stat>
+  <Stat>
+    <StatLabel>Time</StatLabel>
+    <StatValue>42:10</StatValue>
+  </Stat>
+</Stack>
+```
+
+Pass `className="flex-none"` to size a `Stat` to its content instead.
+
+## API Reference
+
+### Stat
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. Screen readers read its parts together.
+
+### StatLabel
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
+
+### StatValue
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
+
+### StatUnit
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
+
+### StatDescription
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props.

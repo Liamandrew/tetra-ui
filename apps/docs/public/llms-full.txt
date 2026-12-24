@@ -236,6 +236,34 @@ import { Stack } from "@/components/ui/stack";
 - `loop`, `autoplay`, `autoplayInterval` (4000), `index` / `defaultIndex` / `onIndexChange`
 - Horizontal, LTR only. Controls are in-flow under the track.
 
+### chart
+Composable line and bar charts for a single series.
+Docs: https://tetra-ui.com/docs/components/chart
+Deps: react-native-svg
+Registry deps: text
+Exports: LineChart, BarChart, ChartContent, ChartPlot, ChartGrid, ChartLine, ChartDots, ChartDot, ChartBars, ChartBar, ChartXAxis, ChartYAxis, useChart, ChartPoint
+
+```tsx
+<LineChart data={data} max={100} onSelect={setSelected} selectedIndex={selected}>
+  <ChartYAxis />
+  <ChartContent>
+    <ChartPlot accessibilityLabel="Sleep score">
+      <ChartGrid />
+      <ChartLine />
+      <ChartDots />
+    </ChartPlot>
+    <ChartXAxis />
+  </ChartContent>
+</LineChart>
+```
+
+- `BarChart` takes the same props. Use `ChartBars` in place of `ChartLine` and `ChartDots`.
+- `data`: `{ label, value, accessibilityLabel? }[]`. `max` defaults to the largest value, `ticks` to `[max, max / 2, 0]`, `height` to 120. The scale starts at zero.
+- `selectedIndex` / `defaultSelectedIndex` / `onSelect(index)`. The plot is pressable only when `onSelect` is set.
+- `ChartPlot` requires `accessibilityLabel`. Color the line with `text-*` classes, dots and bars with `bg-*`.
+- `ChartDot` and `ChartBar` take an `index`. Axes take `format` and `labelClassName`.
+- `useChart()` returns `toX(index)`, `toY(value)`, `width`, and `height` for custom marks inside `ChartPlot`.
+
 ### checkbox
 A control that allows users to toggle between checked and unchecked states.
 Docs: https://tetra-ui.com/docs/components/checkbox
@@ -346,6 +374,32 @@ Registry deps: button
 A label component used to accompany form inputs.
 Docs: https://tetra-ui.com/docs/components/label
 
+### media-scrubber
+A draggable timeline for audio and video, with optional markers and a time tooltip.
+Docs: https://tetra-ui.com/docs/components/media-scrubber
+Deps: react-native-gesture-handler
+Registry deps: text
+Exports: MediaScrubber, MediaScrubberTrack, MediaScrubberRange, MediaScrubberBuffer, MediaScrubberMarker, MediaScrubberThumb, MediaScrubberTooltip, useMediaScrubber
+
+Requires `GestureHandlerRootView` (included in tetra-ui ThemeProvider).
+
+```tsx
+<MediaScrubber accessibilityLabel="Playback position" max={duration} onScrub={seek} value={currentTime}>
+  <MediaScrubberTrack>
+    <MediaScrubberBuffer value={bufferedTime} />
+    <MediaScrubberRange />
+  </MediaScrubberTrack>
+  <MediaScrubberMarker highlighted value={84} />
+  <MediaScrubberThumb />
+  <MediaScrubberTooltip>{(value) => formatTime(value)}</MediaScrubberTooltip>
+</MediaScrubber>
+```
+
+- `value`, `max`, and `accessibilityLabel` are required. Also `accessibilityValueText`, `disabled`, `onNext`, `onPrevious`.
+- Drags, taps, and screen reader steps call `onScrubStart()`, `onScrub(value)`, then `onScrubEnd(value)`. Interrupted drags call `onScrubCancel()` instead of `onScrubEnd`.
+- `MediaScrubberTooltip` shows only while scrubbing.
+- `useMediaScrubber()` returns `{ value, max, scrubbing, disabled }`.
+
 ### menu
 A composable native menu built on Expo UI, with support for groups, separators, and nested submenus.
 Docs: https://tetra-ui.com/docs/components/menu
@@ -418,10 +472,19 @@ Deps: react-native-reanimated, react-native-safe-area-context
 Registry deps: portal, slot
 
 ### progress
-Displays an indicator showing the completion progress of a task.
+Displays completion progress as a bar, steps, or a ring.
 Docs: https://tetra-ui.com/docs/components/progress
-Deps: react-native-reanimated
+Deps: react-native-reanimated, react-native-svg, react-native-worklets
 Registry deps: text
+Exports: Progress, ProgressLabel, ProgressValue
+Props: value, max (default 100), variant ("linear" | "steps" | "ring"), size and strokeWidth (ring only)
+
+Ring with content in the middle:
+```tsx
+<Progress accessibilityLabel="Daily goal" value={60} variant="ring">
+  <ProgressValue />
+</Progress>
+```
 
 ### radio
 A control that indicates a selected option within a group.
@@ -465,6 +528,45 @@ Docs: https://tetra-ui.com/docs/components/slot
 ### stack
 A layout component that stacks children horizontally or vertically with consistent spacing.
 Docs: https://tetra-ui.com/docs/components/stack
+
+### stat
+Displays a labelled figure with an optional unit and description.
+Docs: https://tetra-ui.com/docs/components/stat
+Registry deps: text
+Exports: Stat, StatLabel, StatValue, StatUnit, StatDescription
+
+Nest `StatUnit` inside `StatValue`: `<StatValue>8.4 <StatUnit>km</StatUnit></StatValue>`
+
+### stepper
+Shows progress through a series of steps, with optional pressable steps.
+Docs: https://tetra-ui.com/docs/components/stepper
+Deps: react-native-reanimated, react-native-worklets
+Registry deps: icons, slot, text
+Exports: Stepper, StepperItem, StepperTrigger, StepperRail, StepperIndicator, StepperIndicatorText, StepperIndicatorIcon, StepperSeparator, StepperContent, StepperTitle, StepperDescription, useStepperItem
+
+```tsx
+<Stepper defaultValue={1} direction="vertical" onValueChange={setStep}>
+  <StepperItem>
+    <StepperTrigger>
+      <StepperRail>
+        <StepperIndicator />
+        <StepperSeparator />
+      </StepperRail>
+      <StepperContent>
+        <StepperTitle>Address</StepperTitle>
+        <StepperDescription>Where to deliver</StepperDescription>
+      </StepperContent>
+    </StepperTrigger>
+  </StepperItem>
+</Stepper>
+```
+
+- `value` / `defaultValue` / `onValueChange` count from 1. Pass one more than the last step to finish.
+- `direction`: `"vertical"` (default) or `"horizontal"`. `size`: `"sm"`, `"default"`, or `"lg"`.
+- `StepperItem` must be a direct child of `Stepper`. It takes `status` (`"done" | "current" | "upcoming"`) and `disabled`.
+- `StepperTrigger` is optional and supports `asChild`. Leave it out for a read-only stepper.
+- `StepperIndicator` shows the number, then a check. Pass `StepperIndicatorIcon` for an icon or `null` for a dot.
+- `StepperSeparator` renders nothing on the last step.
 
 ### switch
 A control that allows users to toggle between checked and unchecked states.

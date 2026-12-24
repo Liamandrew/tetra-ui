@@ -12,11 +12,20 @@ import { Slider } from "@repo/tetra-ui/components/slider";
 import { Stack } from "@repo/tetra-ui/components/stack";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import { ProgressExample } from "@/components/previews";
 import { ScreenHero, ScreenScrollView } from "@/components/screen";
 
 export default function ProgressScreen() {
   return (
     <ScreenScrollView>
+      <ScreenHero className="bg-background">
+        <ProgressExample />
+      </ScreenHero>
+
+      <ScreenHero className="bg-muted">
+        <ProgressExample />
+      </ScreenHero>
+
       <ScreenHero className="bg-background w-full">
         <UploadingProgressExample />
       </ScreenHero>

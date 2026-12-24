@@ -187,6 +187,8 @@ export const Pressable = createHostComponent("GestureHandlerPressable");
 
 export const useTapGesture = (config) => config;
 
+export const useExclusiveGestures = (...gestures) => gestures;
+
 export const usePanGesture = (config) => {
   mockState.lastPanGestureConfig = config;
   return config;
@@ -389,6 +391,8 @@ export const Svg = createHostComponent("Svg");
 export const Path = createHostComponent("Path");
 export const Circle = createHostComponent("Circle");
 export const Rect = createHostComponent("Rect");
+export const Line = createHostComponent("Line");
+export const Polyline = createHostComponent("Polyline");
 export default Svg;
 `,
   ],

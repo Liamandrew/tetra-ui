@@ -1,0 +1,348 @@
+---
+title: Stepper
+description: Shows progress through a series of steps, with optional pressable steps.
+---
+
+<ComponentPreview name="stepper" type="gif" />
+
+## Installation
+
+<Tabs defaultValue="cli">
+
+<TabsList>
+  <TabsTrigger value="cli">CLI</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```package-install
+npx shadcn@latest add @tetra-ui/stepper
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```package-install
+npx expo install react-native-reanimated react-native-worklets
+```
+
+<Step>Add [Icons](/docs/components/icons), [Slot](/docs/components/slot), and [Text](/docs/components/text).</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="stepper" title="components/ui/stepper.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</Tabs>
+
+## Usage
+
+```tsx
+import {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperRail,
+  StepperSeparator,
+  StepperTitle,
+} from "@/components/ui/stepper";
+```
+
+```tsx
+<Stepper value={2}>
+  <StepperItem>
+    <StepperRail>
+      <StepperIndicator />
+      <StepperSeparator />
+    </StepperRail>
+    <StepperContent>
+      <StepperTitle>Placed</StepperTitle>
+      <StepperDescription>We have your order</StepperDescription>
+    </StepperContent>
+  </StepperItem>
+  <StepperItem>
+    <StepperRail>
+      <StepperIndicator />
+      <StepperSeparator />
+    </StepperRail>
+    <StepperContent>
+      <StepperTitle>Delivered</StepperTitle>
+      <StepperDescription>Left at your front door</StepperDescription>
+    </StepperContent>
+  </StepperItem>
+</Stepper>
+```
+
+`value` is the current step, counted from 1. Earlier steps are done and later ones are upcoming. To mark every step as done, pass one more than the number of steps.
+
+## Composition
+
+```
+Stepper
+└── StepperItem
+    └── StepperTrigger
+        ├── StepperRail
+        │   ├── StepperIndicator
+        │   │   ├── StepperIndicatorIcon
+        │   │   └── StepperIndicatorText
+        │   └── StepperSeparator
+        └── StepperContent
+            ├── StepperTitle
+            └── StepperDescription
+```
+
+Only `Stepper` and `StepperItem` are required. Keep each `StepperItem` a direct child of `Stepper`, because its position sets the step number. `StepperSeparator` renders nothing on the last step, so every item can share the same markup.
+
+## Direction
+
+Steps run down the screen by default. Pass `direction="horizontal"` to lay them out in a row, with the text under each indicator:
+
+```tsx
+<Stepper direction="horizontal" value={2}>
+  ...
+</Stepper>
+```
+
+To put a title on the line itself, place it inside `StepperRail`:
+
+```tsx
+<StepperRail>
+  <StepperIndicator />
+  <StepperTitle className="ml-2">Payment</StepperTitle>
+  <StepperSeparator />
+</StepperRail>
+```
+
+## Pressable steps
+
+Wrap a step in `StepperTrigger` to move to it on press. The stepper tracks its own step unless you pass `value` to control it.
+
+```tsx
+<Stepper defaultValue={1} onValueChange={(step) => console.log(step)}>
+  <StepperItem>
+    <StepperTrigger>
+      <StepperRail>
+        <StepperIndicator />
+        <StepperSeparator />
+      </StepperRail>
+      <StepperContent>
+        <StepperTitle>Address</StepperTitle>
+      </StepperContent>
+    </StepperTrigger>
+  </StepperItem>
+  <StepperItem disabled>...</StepperItem>
+</Stepper>
+```
+
+The trigger can wrap any part of a step. For a form that opens under each heading, wrap only the title and leave the fields outside it. Pass `asChild` to use your own pressable.
+
+## Icons
+
+Pass an icon to replace the number and check. It takes its size and color from the step:
+
+```tsx
+import { MailIcon } from "@/components/ui/icons";
+import { StepperIndicatorIcon } from "@/components/ui/stepper";
+
+<StepperIndicator>
+  <StepperIndicatorIcon>
+    <MailIcon />
+  </StepperIndicatorIcon>
+</StepperIndicator>
+```
+
+Use `useStepperItem` to choose content by status. Call it in a component rendered inside `StepperItem`:
+
+```tsx
+import { CheckIcon, MailIcon } from "@/components/ui/icons";
+import { useStepperItem } from "@/components/ui/stepper";
+
+function EmailIndicator() {
+  const { status } = useStepperItem();
+  return (
+    <StepperIndicator>
+      <StepperIndicatorIcon>
+        {status === "done" ? <CheckIcon /> : <MailIcon />}
+      </StepperIndicatorIcon>
+    </StepperIndicator>
+  );
+}
+```
+
+For plain dots, pass `null` and a smaller size:
+
+```tsx
+<StepperIndicator className="size-3">{null}</StepperIndicator>
+```
+
+## Separator
+
+The line stops short of the indicators on each side. Change the gap, thickness, or length with `className`. This one joins the indicators of a horizontal stepper:
+
+```tsx
+<StepperSeparator className="mx-0 h-1 rounded-none" />
+```
+
+## Accessibility
+
+Screen readers announce each indicator as "Step 2, current". Inside a `StepperTrigger`, that label is read with the title as one button. Pass `accessibilityLabel` to `StepperIndicator` to translate or replace it.
+
+## API Reference
+
+### Stepper
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Current step, counted from 1. Pass one more than the last to finish.",
+      type: "number",
+    },
+    defaultValue: {
+      description: "Starting step when uncontrolled.",
+      type: "number",
+      default: "1",
+    },
+    onValueChange: {
+      description: "Called with the step when a trigger is pressed.",
+      type: "(value: number) => void",
+    },
+    direction: {
+      description: "Direction the steps run.",
+      type: "\"vertical\" | \"horizontal\"",
+      default: "\"vertical\"",
+    },
+    size: {
+      description: "Size of the indicators and their contents.",
+      type: "\"sm\" | \"default\" | \"lg\"",
+      default: "\"default\"",
+    },
+    disabled: {
+      description: "Disables every trigger.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### StepperItem
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    status: {
+      description: "Overrides the status worked out from the stepper value.",
+      type: "\"done\" | \"current\" | \"upcoming\"",
+    },
+    disabled: {
+      description: "Disables the trigger in this step.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### StepperTrigger
+
+Extends [React Native Pressable](https://reactnative.dev/docs/pressable#props) props.
+
+<TypeTable
+  type={{
+    asChild: {
+      description: "Render as the child element.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### StepperRail
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. Lines the indicator up with its separator.
+
+### StepperIndicator
+
+Extends Reanimated `Animated.View` props.
+
+<TypeTable
+  type={{
+    children: {
+      description: "Replaces the default number and check. Pass null for a plain dot.",
+      type: "React.ReactNode",
+    },
+  }}
+/>
+
+### StepperIndicatorText
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props. Strings and numbers passed to `StepperIndicator` use it automatically.
+
+### StepperIndicatorIcon
+
+<TypeTable
+  type={{
+    children: {
+      description: "A single icon element.",
+      type: "React.ReactNode",
+      required: true,
+    },
+    className: {
+      description: "Classes for the icon.",
+      type: "string",
+    },
+  }}
+/>
+
+### StepperSeparator
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+### StepperContent
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+### StepperTitle
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
+
+### StepperDescription
+
+Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
+
+### useStepperItem
+
+Returns the state of the surrounding `StepperItem`.
+
+<TypeTable
+  type={{
+    step: {
+      description: "Step number, counted from 1.",
+      type: "number",
+    },
+    status: {
+      description: "Status of the step.",
+      type: "\"done\" | \"current\" | \"upcoming\"",
+    },
+    last: {
+      description: "Whether this is the last step.",
+      type: "boolean",
+    },
+    disabled: {
+      description: "Whether the step is disabled.",
+      type: "boolean",
+    },
+  }}
+/>

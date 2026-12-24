@@ -19,9 +19,30 @@ import {
   CarouselItem,
 } from "../src/bases/react-native/components/carousel.tsx";
 import {
+  BarChart,
+  ChartBars,
+  ChartContent,
+  ChartDots,
+  ChartGrid,
+  ChartLine,
+  ChartPlot,
+  ChartXAxis,
+  ChartYAxis,
+  LineChart,
+} from "../src/bases/react-native/components/chart.tsx";
+import {
   Field,
   FieldControl,
 } from "../src/bases/react-native/components/form.tsx";
+import {
+  MediaScrubber,
+  MediaScrubberBuffer,
+  MediaScrubberMarker,
+  MediaScrubberRange,
+  MediaScrubberThumb,
+  MediaScrubberTooltip,
+  MediaScrubberTrack,
+} from "../src/bases/react-native/components/media-scrubber.tsx";
 import {
   NativeDateSelect,
   NativeDateSelectContent,
@@ -60,6 +81,23 @@ import {
   SelectTrigger,
 } from "../src/bases/react-native/components/select.tsx";
 import { Slot } from "../src/bases/react-native/components/slot.tsx";
+import {
+  Stat,
+  StatLabel,
+  StatUnit,
+  StatValue,
+} from "../src/bases/react-native/components/stat.tsx";
+import {
+  Stepper,
+  StepperContent,
+  StepperIndicator,
+  StepperIndicatorIcon,
+  StepperItem,
+  StepperRail,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+} from "../src/bases/react-native/components/stepper.tsx";
 import {
   Swipeable,
   SwipeableContent,
@@ -552,7 +590,584 @@ describe("tetra-ui react-native foundations", () => {
     });
   });
 
+  it("groups a stat for screen readers and keeps its unit on the value's line", () => {
+    const renderer = render(
+      <Stat>
+        <StatLabel numberOfLines={2}>Total distance</StatLabel>
+        <StatValue>
+          8 <StatUnit className="text-primary">km</StatUnit>
+        </StatValue>
+      </Stat>
+    );
+    const stat = renderer.root.findByProps({ "data-slot": "stat" });
+    assert.equal(stat.props.accessible, true);
+    const [label, value] = stat.findAllByType("Text" as never);
+    assert.equal(label.props.numberOfLines, 2);
+    assert.equal(value.props.numberOfLines, 1);
+    const [, unit] = value.findAllByType("Text" as never);
+    assert.equal(unit.props["data-slot"], "stat-unit");
+    assert.ok(unit.props.className.includes("text-primary"));
+  });
+
+  describe("Stepper", () => {
+    const slot = (renderer: ReactTestRenderer, name: string) =>
+      renderer.root.findAll(
+        (node) =>
+          typeof node.type === "string" && node.props["data-slot"] === name
+      );
+    const labels = (renderer: ReactTestRenderer) =>
+      slot(renderer, "stepper-indicator").map(
+        (node) => node.props.accessibilityLabel
+      );
+    const steps = ["Cart", "Payment", "Review"].map((title) => (
+      <StepperItem key={title}>
+        <StepperTrigger>
+          <StepperRail>
+            <StepperIndicator />
+            <StepperSeparator />
+          </StepperRail>
+          <StepperContent>
+            <StepperTitle>{title}</StepperTitle>
+          </StepperContent>
+        </StepperTrigger>
+      </StepperItem>
+    ));
+
+    it("numbers its steps, checks finished ones, and ends without a line", () => {
+      const renderer = render(<Stepper value={2}>{steps}</Stepper>);
+      assert.deepEqual(labels(renderer), [
+        "Step 1, done",
+        "Step 2, current",
+        "Step 3, not started",
+      ]);
+      assert.equal(renderer.root.findAllByType("Check" as never).length, 1);
+      assert.equal(slot(renderer, "stepper-separator").length, 2);
+
+      act(() => renderer.update(<Stepper value={4}>{steps}</Stepper>));
+      assert.equal(renderer.root.findAllByType("Check" as never).length, 3);
+    });
+
+    it("moves on press unless the value is controlled", () => {
+      const changes: number[] = [];
+      const pressLast = (renderer: ReactTestRenderer) =>
+        act(() => slot(renderer, "stepper-trigger")[2].props.onPress({}));
+
+      const uncontrolled = render(
+        <Stepper onValueChange={(value) => changes.push(value)}>
+          {steps}
+        </Stepper>
+      );
+      pressLast(uncontrolled);
+      assert.equal(labels(uncontrolled)[2], "Step 3, current");
+      assert.equal(
+        slot(uncontrolled, "stepper-trigger")[2].props.accessibilityState
+          .selected,
+        true
+      );
+
+      const controlled = render(
+        <Stepper onValueChange={(value) => changes.push(value)} value={1}>
+          {steps}
+        </Stepper>
+      );
+      pressLast(controlled);
+      assert.equal(labels(controlled)[2], "Step 3, not started");
+      assert.deepEqual(changes, [3, 3]);
+    });
+
+    it("disables one step or all of them", () => {
+      const disabled = (renderer: ReactTestRenderer) =>
+        slot(renderer, "stepper-trigger").map((node) => node.props.disabled);
+      assert.deepEqual(
+        disabled(
+          render(
+            <Stepper>
+              <StepperItem>
+                <StepperTrigger />
+              </StepperItem>
+              <StepperItem disabled>
+                <StepperTrigger />
+              </StepperItem>
+            </Stepper>
+          )
+        ),
+        [false, true]
+      );
+      assert.deepEqual(disabled(render(<Stepper disabled>{steps}</Stepper>)), [
+        true,
+        true,
+        true,
+      ]);
+    });
+
+    it("keeps disabled steps locked through trigger and slot overrides", () => {
+      const unexpected = () => assert.fail("disabled step pressed");
+      for (const rootDisabled of [true, false]) {
+        const renderer = render(
+          <Stepper disabled={rootDisabled} onValueChange={unexpected}>
+            <StepperItem disabled={!rootDisabled}>
+              <StepperTrigger disabled={false} onPress={unexpected} />
+              <StepperTrigger asChild onPress={unexpected}>
+                <Pressable
+                  accessibilityState={{ disabled: false }}
+                  disabled={false}
+                  onPress={unexpected}
+                />
+              </StepperTrigger>
+            </StepperItem>
+          </Stepper>
+        );
+        const triggers = slot(renderer, "stepper-trigger");
+        assert.equal(triggers.length, 2);
+        for (const trigger of triggers) {
+          assert.equal(trigger.props.disabled, true);
+          assert.equal(trigger.props.accessibilityState.disabled, true);
+          trigger.props.onPress?.({});
+        }
+      }
+    });
+
+    it("accepts icons, plain dots, a status override, and a custom trigger", () => {
+      const presses: string[] = [];
+      const renderer = render(
+        <Stepper onValueChange={(value) => presses.push(`step ${value}`)}>
+          <StepperItem status="done">
+            <StepperIndicator>
+              <StepperIndicatorIcon className="size-5">
+                <View testID="icon" />
+              </StepperIndicatorIcon>
+            </StepperIndicator>
+          </StepperItem>
+          <StepperItem>
+            <StepperIndicator>{null}</StepperIndicator>
+            <StepperTrigger asChild>
+              <Pressable
+                onPress={() => presses.push("child")}
+                testID="custom"
+              />
+            </StepperTrigger>
+          </StepperItem>
+        </Stepper>
+      );
+      assert.deepEqual(labels(renderer), [
+        "Step 1, done",
+        "Step 2, not started",
+      ]);
+      assert.equal(renderer.root.findAllByType("Check" as never).length, 0);
+      assert.equal(renderer.root.findAllByType("Text" as never).length, 0);
+      const icon = renderer.root.find(
+        (node) => node.type === "View" && node.props.testID === "icon"
+      );
+      assert.ok(icon.props.className.includes("size-5"));
+      assert.ok(icon.props.className.includes("text-primary-foreground"));
+
+      const custom = renderer.root.find(
+        (node) => node.type === "Pressable" && node.props.testID === "custom"
+      );
+      act(() => custom.props.onPress({}));
+      assert.deepEqual([...presses].sort(), ["child", "step 2"]);
+    });
+  });
+
+  describe("Chart", () => {
+    const data = [
+      { label: "Mon", value: 0 },
+      { label: "Tue", value: 50 },
+      { label: "Wed", value: 200 },
+    ];
+    const layout = (renderer: ReactTestRenderer, width: number) =>
+      act(() =>
+        renderer.root
+          .find(
+            (node) =>
+              typeof node.type === "string" &&
+              node.props["data-slot"] === "chart-plot"
+          )
+          .props.onLayout({ nativeEvent: { layout: { width } } })
+      );
+    const slot = (renderer: ReactTestRenderer, name: string) =>
+      renderer.root.findAll(
+        (node) => node.type === "View" && node.props["data-slot"] === name
+      );
+    const position = (node: { props: { style: unknown } }) =>
+      Object.assign({}, ...[node.props.style].flat(3));
+
+    it("selects the point nearest a tap and clamps values to the scale", () => {
+      const selected: number[] = [];
+      const renderer = render(
+        <LineChart
+          data={data}
+          height={116}
+          max={100}
+          onSelect={(index) => selected.push(index)}
+          selectedIndex={2}
+        >
+          <ChartPlot accessibilityLabel="Score">
+            <ChartLine />
+            <ChartDots />
+          </ChartPlot>
+        </LineChart>
+      );
+      layout(renderer, 216);
+      const plot = renderer.root.findByType("Pressable" as never);
+      act(() => plot.props.onPress({ nativeEvent: { locationX: 120 } }));
+      act(() => plot.props.onPress({ nativeEvent: { locationX: -40 } }));
+      act(() =>
+        plot.props.onAccessibilityAction({
+          nativeEvent: { actionName: "increment" },
+        })
+      );
+      assert.deepEqual(selected, [1, 0, 2]);
+      assert.equal(
+        renderer.root.findByType("Polyline" as never).props.points,
+        "8,108 108,58 208,8"
+      );
+      assert.equal(slot(renderer, "chart-dot").length, 3);
+    });
+
+    it("selects the bar under a tap and scales to the largest value", () => {
+      const selected: number[] = [];
+      const renderer = render(
+        <BarChart
+          data={data}
+          height={100}
+          onSelect={(index) => selected.push(index)}
+        >
+          <ChartPlot accessibilityLabel="Score">
+            <ChartBars />
+          </ChartPlot>
+        </BarChart>
+      );
+      layout(renderer, 300);
+      const plot = renderer.root.findByType("Pressable" as never);
+      for (const locationX of [99, 101, 300]) {
+        act(() => plot.props.onPress({ nativeEvent: { locationX } }));
+      }
+      assert.deepEqual(selected, [0, 1, 2]);
+      const bars = slot(renderer, "chart-bar");
+      assert.deepEqual(
+        bars.map((bar) => position(bar).height),
+        [0, 25, 100]
+      );
+      assert.ok(bars[0].props.className.includes("bg-muted-foreground"));
+      assert.ok(bars[2].props.className.includes("bg-primary"));
+    });
+
+    it("exposes static data without intercepting a parent press", () => {
+      const renderer = render(
+        <LineChart data={data}>
+          <ChartPlot accessibilityLabel="Score" />
+        </LineChart>
+      );
+      assert.equal(renderer.root.findAllByType("Pressable" as never).length, 0);
+      const plot = renderer.root.findByProps({ accessibilityRole: "image" });
+      assert.equal(plot.props.accessible, true);
+      assert.equal(
+        plot.props.accessibilityValue.text,
+        "Mon, 0; Tue, 50; Wed, 200"
+      );
+    });
+
+    it("keeps every point accessible when a static bar is highlighted", () => {
+      const renderer = render(
+        <BarChart data={data} selectedIndex={1}>
+          <ChartPlot accessibilityLabel="Score">
+            <ChartBars />
+          </ChartPlot>
+        </BarChart>
+      );
+      const plot = renderer.root.findByProps({ accessibilityRole: "image" });
+      assert.equal(
+        plot.props.accessibilityValue.text,
+        "Mon, 0; Tue, 50; Wed, 200"
+      );
+    });
+
+    it("advances screen reader actions without a controlled index", () => {
+      const selected: number[] = [];
+      const renderer = render(
+        <LineChart data={data} onSelect={(index) => selected.push(index)}>
+          <ChartPlot accessibilityLabel="Score" />
+        </LineChart>
+      );
+      const plot = renderer.root.findByType("Pressable" as never);
+      const increment = () =>
+        plot.props.onAccessibilityAction({
+          nativeEvent: { actionName: "increment" },
+        });
+      act(increment);
+      act(increment);
+      assert.deepEqual(selected, [0, 1]);
+      assert.equal(plot.props.accessibilityValue.text, "Tue, 50");
+    });
+
+    it("marks custom ticks on the grid and formats the axes", () => {
+      const renderer = render(
+        <LineChart data={data} height={116} max={200} ticks={[200, 0]}>
+          <ChartYAxis format={(value) => `${value}%`} />
+          <ChartContent>
+            <ChartPlot accessibilityLabel="Score">
+              <ChartGrid />
+            </ChartPlot>
+            <ChartXAxis format={({ label }) => label.toUpperCase()} />
+          </ChartContent>
+        </LineChart>
+      );
+      layout(renderer, 216);
+      assert.deepEqual(
+        slot(renderer, "chart-grid").map((line) => position(line).top),
+        [8, 108]
+      );
+      assert.deepEqual(
+        renderer.root
+          .findAllByType("Text" as never)
+          .map((text) => text.children.join("")),
+        ["200%", "0%", "MON", "WED"]
+      );
+    });
+
+    it("handles repeated labels and all-zero data", () => {
+      const renderer = render(
+        <BarChart
+          data={[
+            { label: "T", value: 0 },
+            { label: "T", value: 0 },
+          ]}
+        >
+          <ChartPlot accessibilityLabel="Runs">
+            <ChartBars />
+          </ChartPlot>
+          <ChartXAxis />
+        </BarChart>
+      );
+      layout(renderer, 100);
+      assert.deepEqual(
+        slot(renderer, "chart-bar").map((bar) => position(bar).height),
+        [0, 0]
+      );
+    });
+
+    it("renders nothing without usable data", () => {
+      for (const unusable of [[], [{ label: "Mon", value: Number.NaN }]]) {
+        const renderer = render(
+          <LineChart data={unusable}>
+            <ChartPlot accessibilityLabel="Score" />
+          </LineChart>
+        );
+        assert.equal(renderer.toJSON(), null);
+      }
+    });
+  });
+
+  describe("MediaScrubber", () => {
+    const findRoot = (renderer: ReactTestRenderer) =>
+      renderer.root.findByProps({ "data-slot": "media-scrubber" });
+    const layout = (renderer: ReactTestRenderer, width: number) =>
+      act(() =>
+        findRoot(renderer).props.onLayout({
+          nativeEvent: { layout: { width } },
+        })
+      );
+    const gestures = (renderer: ReactTestRenderer) =>
+      renderer.root.findByType("GestureDetector" as never).props.gesture;
+
+    it("waits for a valid duration before allowing seeks", () => {
+      for (const max of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+        const renderer = render(
+          <MediaScrubber
+            accessibilityLabel="Position"
+            max={max}
+            onScrub={() => assert.fail("invalid seek")}
+            value={0}
+          >
+            <MediaScrubberTrack>
+              <MediaScrubberRange />
+            </MediaScrubberTrack>
+            <MediaScrubberMarker value={10} />
+          </MediaScrubber>
+        );
+        const root = findRoot(renderer);
+        const [pan, tap] = gestures(renderer);
+        assert.equal(pan.enabled, false);
+        assert.equal(tap.enabled, false);
+        assert.equal(root.props.accessibilityState.disabled, true);
+        assert.equal(root.props.accessibilityValue, undefined);
+        root.props.onAccessibilityAction({
+          nativeEvent: { actionName: "increment" },
+        });
+      }
+    });
+
+    it("ignores every input while disabled", () => {
+      const renderer = render(
+        <MediaScrubber
+          accessibilityLabel="Position"
+          disabled
+          max={100}
+          onScrub={() => assert.fail("disabled seek")}
+          value={0}
+        />
+      );
+      const [pan, tap] = gestures(renderer);
+      assert.deepEqual([pan.enabled, tap.enabled], [false, false]);
+      findRoot(renderer).props.onAccessibilityAction({
+        nativeEvent: { actionName: "increment" },
+      });
+    });
+
+    it("forwards View events and steps from the visible clamped position", () => {
+      const calls: (string | number)[] = [];
+      const renderer = render(
+        <MediaScrubber
+          accessibilityLabel="Position"
+          max={100}
+          onAccessibilityAction={(event) =>
+            calls.push(event.nativeEvent.actionName)
+          }
+          onLayout={(event) => calls.push(event.nativeEvent.layout.width)}
+          onScrub={(position) => calls.push(position)}
+          value={150}
+        />
+      );
+      layout(renderer, 200);
+      act(() =>
+        findRoot(renderer).props.onAccessibilityAction({
+          nativeEvent: { actionName: "decrement" },
+        })
+      );
+      assert.deepEqual(calls, [200, "decrement", 95]);
+    });
+
+    it("starts, moves, and ends every drag, tap, and screen reader step", () => {
+      const calls: (number | string)[] = [];
+      const renderer = render(
+        <MediaScrubber
+          accessibilityLabel="Position"
+          max={200}
+          onScrub={(value) => calls.push(value)}
+          onScrubEnd={(value) => calls.push(`end ${value}`)}
+          onScrubStart={() => calls.push("start")}
+          value={195}
+        />
+      );
+      layout(renderer, 100);
+      act(() => gestures(renderer)[0].onActivate({ x: 45 }));
+      act(() => gestures(renderer)[0].onUpdate({ x: 50 }));
+      act(() => gestures(renderer)[0].onUpdate({ x: 140 }));
+      act(() => gestures(renderer)[0].onDeactivate({ x: 140 }));
+      assert.deepEqual(calls.splice(0), ["start", 100, 200, "end 200"]);
+      act(() => gestures(renderer)[1].onActivate({ x: 10 }));
+      assert.deepEqual(calls.splice(0), ["start", 20, "end 20"]);
+      act(() =>
+        findRoot(renderer).props.onAccessibilityAction({
+          nativeEvent: { actionName: "decrement" },
+        })
+      );
+      assert.deepEqual(calls, ["start", 185, "end 185"]);
+      // onFinalize also runs for gestures that never activated.
+      assert.equal(gestures(renderer)[0].onFinalize, undefined);
+    });
+
+    it("clears a cancelled drag without committing a seek", () => {
+      const calls: string[] = [];
+      const renderer = render(
+        <MediaScrubber
+          accessibilityLabel="Position"
+          max={100}
+          onScrubCancel={() => calls.push("cancel")}
+          onScrubEnd={() => calls.push("end")}
+          onScrubStart={() => calls.push("start")}
+          value={20}
+        >
+          <MediaScrubberThumb />
+          <MediaScrubberTooltip>Preview</MediaScrubberTooltip>
+        </MediaScrubber>
+      );
+      layout(renderer, 100);
+      act(() => gestures(renderer)[0].onActivate({ x: 80 }));
+      act(() => gestures(renderer)[0].onDeactivate({ canceled: true, x: 80 }));
+      assert.deepEqual(calls, ["start", "cancel"]);
+      assert.equal(renderer.root.findAllByType("Text" as never).length, 0);
+      assert.equal(
+        renderer.root.findByProps({ "data-slot": "media-scrubber-thumb" }).props
+          .style[0].left,
+        "20%"
+      );
+    });
+
+    it("follows the finger and shows its tooltip only while scrubbing", () => {
+      const renderer = render(
+        <MediaScrubber accessibilityLabel="Position" max={200} value={20}>
+          <MediaScrubberTrack>
+            <MediaScrubberBuffer value={120} />
+            <MediaScrubberRange />
+          </MediaScrubberTrack>
+          <MediaScrubberThumb />
+          <MediaScrubberTooltip>{(value) => `${value}s`}</MediaScrubberTooltip>
+        </MediaScrubber>
+      );
+      const width = (name: string) =>
+        renderer.root.findByProps({ "data-slot": `media-scrubber-${name}` })
+          .props.style[0].width;
+      const tooltip = () => renderer.root.findAllByType("Text" as never);
+      layout(renderer, 100);
+      assert.equal(width("buffer"), "60%");
+      assert.equal(width("range"), "10%");
+      assert.equal(tooltip().length, 0);
+
+      act(() => gestures(renderer)[0].onActivate({ x: 50 }));
+      assert.equal(width("range"), "50%");
+      assert.equal(tooltip()[0].children.join(""), "100s");
+
+      act(() => gestures(renderer)[0].onDeactivate({ x: 50 }));
+      assert.equal(width("range"), "10%");
+      assert.equal(tooltip().length, 0);
+    });
+
+    it("lets onNext and onPrevious replace the screen reader steps", () => {
+      const calls: string[] = [];
+      const renderer = render(
+        <MediaScrubber
+          accessibilityLabel="Position"
+          max={200}
+          onNext={() => calls.push("next")}
+          onPrevious={() => calls.push("previous")}
+          onScrub={() => assert.fail("replaced step")}
+          value={100}
+        />
+      );
+      for (const actionName of ["increment", "decrement"]) {
+        act(() =>
+          findRoot(renderer).props.onAccessibilityAction({
+            nativeEvent: { actionName },
+          })
+        );
+      }
+      assert.deepEqual(calls, ["next", "previous"]);
+    });
+  });
+
   describe("Progress", () => {
+    it("keeps invalid numbers out of native progress and SVG props", () => {
+      const renderer = render(
+        <Progress
+          size={20}
+          strokeWidth={20}
+          value={Number.NaN}
+          variant="ring"
+        />
+      );
+      const root = renderer.root.findByProps({ "data-slot": "progress" });
+      assert.equal(root.props.accessibilityValue.now, 0);
+      const indicator = renderer.root.findByProps({
+        "data-slot": "progress-indicator",
+      });
+      assert.ok(indicator.props.r > 0);
+      assert.ok(
+        Number.isFinite(indicator.props.animatedProps.strokeDashoffset)
+      );
+    });
+
     it("clamps out-of-range values consistently in accessibilityValue and ProgressValue", () => {
       const renderer = render(
         <Progress max={100} value={150}>
@@ -588,6 +1203,32 @@ describe("tetra-ui react-native foundations", () => {
         (node) => node.type === "Text" && node.props.testID === "pct"
       );
       assert.deepEqual(updatedPct.props.children, [0, "%"]);
+    });
+
+    it("fills the ring in proportion to value and hides the cap at zero", () => {
+      const renderer = render(
+        <Progress max={20} size={110} strokeWidth={10} value={5} variant="ring">
+          <Text testID="middle">5</Text>
+        </Progress>
+      );
+      const ring = () =>
+        renderer.root.findByProps({ "data-slot": "progress-indicator" }).props;
+      const circumference = 2 * Math.PI * 50;
+
+      assert.equal(ring().r, 50);
+      assert.equal(ring().animatedProps.strokeOpacity, 1);
+      assert.ok(
+        Math.abs(ring().animatedProps.strokeDashoffset - circumference * 0.75) <
+          1e-6
+      );
+      assert.ok(renderer.root.findAllByProps({ testID: "middle" }).length > 0);
+
+      const empty = render(<Progress value={0} variant="ring" />);
+      assert.equal(
+        empty.root.findByProps({ "data-slot": "progress-indicator" }).props
+          .animatedProps.strokeOpacity,
+        0
+      );
     });
 
     it("uses a single shared animation across stepped progress", () => {

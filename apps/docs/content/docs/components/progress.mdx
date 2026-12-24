@@ -1,6 +1,6 @@
 ---
 title: Progress
-description: Displays an indicator showing the completion progress of a task.
+description: Displays completion progress as a bar, steps, or a ring.
 ---
 
 <ComponentPreview name="progress" type="gif" />
@@ -29,8 +29,10 @@ npx shadcn@latest add @tetra-ui/progress
 <Step>Install the following dependencies:</Step>
 
 ```package-install
-npm install react-native-reanimated
+npx expo install react-native-reanimated react-native-worklets react-native-svg
 ```
+
+<Step>Add [Text](/docs/components/text) for the label and value.</Step>
 
 <Step>Copy and paste the following code into your project.</Step>
 
@@ -80,11 +82,12 @@ You can also pass custom children to `ProgressLabel`:
 
 ## Variants
 
-Use the `variant` prop to switch between a continuous bar and discrete steps:
+Use the `variant` prop to switch between a continuous bar, discrete steps, and a ring:
 
 ```tsx
 <Progress value={60} />
 <Progress max={5} value={3} variant="steps" />
+<Progress accessibilityLabel="Daily goal" value={60} variant="ring" />
 ```
 
 ### Linear
@@ -115,6 +118,35 @@ Fractional values partially fill the active step:
 <Progress max={5} value={2.5} variant="steps" />
 ```
 
+### Ring
+
+The `ring` variant centers its children inside a circle. `ProgressValue` renders larger to suit:
+
+```tsx
+<Progress accessibilityLabel="Daily goal" value={60} variant="ring">
+  <ProgressValue />
+</Progress>
+```
+
+Use `size` and `strokeWidth` to leave room for custom content.
+
+```tsx
+import { Text } from "@/components/ui/text";
+
+<Progress
+  accessibilityLabel="Laps completed"
+  max={20}
+  size={92}
+  strokeWidth={8}
+  value={12}
+  variant="ring"
+>
+  <Text className="text-2xl font-bold tabular-nums">12</Text>
+</Progress>
+```
+
+Screen readers treat the ring as one element, so give it an `accessibilityLabel`.
+
 ## API Reference
 
 ### Progress
@@ -124,8 +156,8 @@ Extends [React Native View](https://reactnative.dev/docs/view#props) props.
 <TypeTable
   type={{
     variant: {
-      description: "Render as a continuous bar or discrete steps.",
-      type: '"linear" | "steps"',
+      description: "Render as a continuous bar, discrete steps, or a ring.",
+      type: '"linear" | "steps" | "ring"',
       default: '"linear"',
     },
     value: {
@@ -138,6 +170,16 @@ Extends [React Native View](https://reactnative.dev/docs/view#props) props.
       type: "number",
       default: "100",
     },
+    size: {
+      description: "Diameter of the ring variant in points.",
+      type: "number",
+      default: "120",
+    },
+    strokeWidth: {
+      description: "Thickness of the ring in points, capped at half the diameter.",
+      type: "number",
+      default: "10",
+    },
   }}
 />
 
@@ -148,3 +190,10 @@ Extends [React Native Text](https://reactnative.dev/docs/text#props) props.
 ### ProgressValue
 
 Extends [React Native Text](https://reactnative.dev/docs/text#props) props. Renders the progress percentage.
+
+## Changelog
+
+### 2026-12-23 - Ring variant and track color
+
+- Added the `ring` variant with `size` and `strokeWidth`. This adds `react-native-svg` as a dependency.
+- The track uses `bg-border` in light mode and `bg-primary/20` in dark mode, so it stays visible on a `muted` background.

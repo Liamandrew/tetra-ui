@@ -43,6 +43,7 @@ Install any component with `npx shadcn@latest add @tetra-ui/{name}`.
 - [button](https://tetra-ui.com/docs/components/button): Button with variants, sizes, icons, and loading state
 - [card](https://tetra-ui.com/docs/components/card): Card with header, content, and footer
 - [carousel](https://tetra-ui.com/docs/components/carousel): Swipeable page or inline items with optional looping, autoplay, and composed controls
+- [chart](https://tetra-ui.com/docs/components/chart): Composable line and bar charts for a single series
 - [checkbox](https://tetra-ui.com/docs/components/checkbox): Toggle between checked and unchecked states
 - [choicebox](https://tetra-ui.com/docs/components/choicebox): Selectable cards for single or multiple choice
 - [chip](https://tetra-ui.com/docs/components/chip): Compact, rounded chip element
@@ -53,13 +54,14 @@ Install any component with `npx shadcn@latest add @tetra-ui/{name}`.
 - [inline-list](https://tetra-ui.com/docs/components/inline-list): Grouped list section for settings-style rows with leading and trailing addons
 - [input](https://tetra-ui.com/docs/components/input): Core text input primitive
 - [label](https://tetra-ui.com/docs/components/label): Form input labels
+- [media-scrubber](https://tetra-ui.com/docs/components/media-scrubber): Draggable timeline for audio and video with optional markers and a time tooltip
 - [menu](https://tetra-ui.com/docs/components/menu): Native menu via Expo UI with groups, separators, and submenus
 - [native-select](https://tetra-ui.com/docs/components/native-select): Native single-selection via Expo UI Picker; NativeSelectInput uses wheel sheet on iOS and platform dropdown on Android
 - [otp-input](https://tetra-ui.com/docs/components/otp-input): One-time password entry with individual character slots
 - [password-input](https://tetra-ui.com/docs/components/password-input): Password entry with visibility toggle
 - [popover](https://tetra-ui.com/docs/components/popover): Portal-positioned content relative to a trigger
 - [portal](https://tetra-ui.com/docs/components/portal): Render children in a different part of the app
-- [progress](https://tetra-ui.com/docs/components/progress): Task completion indicator with linear and step variants
+- [progress](https://tetra-ui.com/docs/components/progress): Task completion indicator with linear, step, and ring variants
 - [radio](https://tetra-ui.com/docs/components/radio): Selected option indicator for radio groups
 - [search-input](https://tetra-ui.com/docs/components/search-input): Search field with icon
 - [select](https://tetra-ui.com/docs/components/select): Select a value from a list of options
@@ -68,6 +70,8 @@ Install any component with `npx shadcn@latest add @tetra-ui/{name}`.
 - [slider](https://tetra-ui.com/docs/components/slider): Select a value from a continuous or stepped range
 - [slot](https://tetra-ui.com/docs/components/slot): Merge props onto an optional child component
 - [stack](https://tetra-ui.com/docs/components/stack): Horizontal or vertical layout with consistent spacing
+- [stat](https://tetra-ui.com/docs/components/stat): Labelled figure with an optional unit and description
+- [stepper](https://tetra-ui.com/docs/components/stepper): Vertical or horizontal steps with icons, separators, and pressable triggers
 - [switch](https://tetra-ui.com/docs/components/switch): Toggle between on and off states
 - [swipeable](https://tetra-ui.com/docs/components/swipeable): Swipe leading and trailing actions onto row content
 - [text](https://tetra-ui.com/docs/components/text): Styled wrapper around React Native Text

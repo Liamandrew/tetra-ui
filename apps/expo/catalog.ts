@@ -32,7 +32,13 @@ export const blocks = [
 ] as const;
 
 export const componentGroups = {
-  Actions: ["button", "floating-action-button", "menu", "swipeable"],
+  Actions: [
+    "button",
+    "floating-action-button",
+    "media-scrubber",
+    "menu",
+    "swipeable",
+  ],
   Forms: [
     "action-input",
     "checkbox",
@@ -53,7 +59,7 @@ export const componentGroups = {
     "textarea-input",
   ],
   Layout: ["accordion", "card", "carousel", "inline-list", "separator"],
-  Display: ["avatar", "badge", "chip", "heading"],
+  Display: ["avatar", "badge", "chart", "chip", "heading", "stat"],
   Feedback: [
     "alert",
     "bottom-sheet",
@@ -62,6 +68,7 @@ export const componentGroups = {
     "progress",
     "scrim",
     "skeleton",
+    "stepper",
     "toast",
   ],
 } as const;

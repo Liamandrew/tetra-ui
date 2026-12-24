@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stat",
+  "title": "Stat",
+  "description": "Displays a labelled figure with an optional unit and description.",
+  "registryDependencies": [
+    "@tetra-ui/text"
+  ],
+  "files": [
+    {
+      "path": "ui/stat.tsx",
+      "content": "import { View } from \"react-native\";\nimport { cn } from \"@/lib/utils\";\nimport { Text } from \"@/components/ui/text\";\n\n// Types\nexport type StatProps = React.ComponentProps<typeof View>;\nexport type StatLabelProps = React.ComponentProps<typeof Text>;\nexport type StatValueProps = React.ComponentProps<typeof Text>;\nexport type StatUnitProps = React.ComponentProps<typeof Text>;\nexport type StatDescriptionProps = React.ComponentProps<typeof Text>;\n\n// Components\nexport const Stat = ({ className, ...props }: StatProps) => {\n  return (\n    <View\n      accessible\n      className={cn(\"flex-1 gap-1\", className)}\n      data-slot=\"stat\"\n      {...props}\n    />\n  );\n};\n\nexport const StatLabel = ({ className, ...props }: StatLabelProps) => {\n  return (\n    <Text\n      adjustsFontSizeToFit\n      className={cn(\"text-muted-foreground text-xs\", className)}\n      data-slot=\"stat-label\"\n      numberOfLines={1}\n      {...props}\n    />\n  );\n};\n\nexport const StatValue = ({ className, ...props }: StatValueProps) => {\n  return (\n    <Text\n      adjustsFontSizeToFit\n      className={cn(\"text-2xl font-bold tabular-nums\", className)}\n      data-slot=\"stat-value\"\n      numberOfLines={1}\n      {...props}\n    />\n  );\n};\n\n/** Nest inside StatValue so the unit shares its baseline and shrinks with it. */\nexport const StatUnit = ({ className, ...props }: StatUnitProps) => {\n  return (\n    <Text\n      className={cn(\"text-muted-foreground text-sm font-medium\", className)}\n      data-slot=\"stat-unit\"\n      {...props}\n    />\n  );\n};\n\nexport const StatDescription = ({\n  className,\n  ...props\n}: StatDescriptionProps) => {\n  return (\n    <Text\n      className={cn(\"text-muted-foreground text-xs\", className)}\n      data-slot=\"stat-description\"\n      {...props}\n    />\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "@ui/stat.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

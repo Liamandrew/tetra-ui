@@ -77,6 +77,7 @@ function Preview({
             </p>
           )}
           {(dependencies.includes("carousel") ||
+            dependencies.includes("media-scrubber") ||
             dependencies.includes("swipeable")) && (
             <p className="text-sm">
               Wrap the app in{" "}

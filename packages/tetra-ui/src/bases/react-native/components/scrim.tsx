@@ -18,7 +18,7 @@ import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
 } from "react-native-reanimated";
-import { useUniwind } from "uniwind";
+import { useUniwind, withUniwind } from "uniwind";
 import { cn } from "@/registry/lib/utils";
 
 // Constants
@@ -31,6 +31,8 @@ const EXITING = FadeOut.duration(ANIMATION_DURATION).easing(ANIMATION_EASING);
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView);
+// Android’s native blur target needs Uniwind to resolve flex-1.
+const StyledBlurTargetView = withUniwind(BlurTargetView);
 
 // Types
 type ScrimContextValue = {
@@ -148,14 +150,14 @@ export const ScrimTarget = ({
   const context = useOptionalScrimContext();
 
   return (
-    <BlurTargetView
+    <StyledBlurTargetView
       className={cn("relative flex-1", className)}
       collapsable={false}
       {...props}
       ref={context?.blurTarget}
     >
       {children}
-    </BlurTargetView>
+    </StyledBlurTargetView>
   );
 };
 

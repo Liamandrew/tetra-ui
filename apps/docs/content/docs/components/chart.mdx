@@ -1,0 +1,391 @@
+---
+title: Chart
+description: Composable line and bar charts for a single series.
+---
+
+<ComponentPreview name="chart" type="png" />
+
+## Installation
+
+<Tabs defaultValue="cli">
+
+<TabsList>
+  <TabsTrigger value="cli">CLI</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```package-install
+npx shadcn@latest add @tetra-ui/chart
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```package-install
+npx expo install react-native-svg
+```
+
+<Step>Add [Text](/docs/components/text) for the axis labels.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="chart" title="components/ui/chart.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</Tabs>
+
+## Usage
+
+```tsx
+import {
+  BarChart,
+  ChartBars,
+  ChartContent,
+  ChartDots,
+  ChartGrid,
+  ChartLine,
+  ChartPlot,
+  ChartXAxis,
+  ChartYAxis,
+  LineChart,
+} from "@/components/ui/chart";
+```
+
+Both charts take an array of points with a `label` and a numeric `value`:
+
+```tsx
+const data = [
+  { label: "Mon", value: 4 },
+  { label: "Tue", value: 7 },
+  { label: "Wed", value: 5 },
+];
+```
+
+```tsx
+<LineChart data={data} max={10}>
+  <ChartYAxis />
+  <ChartContent>
+    <ChartPlot accessibilityLabel="Daily distance in kilometres">
+      <ChartGrid />
+      <ChartLine />
+      <ChartDots />
+    </ChartPlot>
+    <ChartXAxis />
+  </ChartContent>
+</LineChart>
+```
+
+```tsx
+<BarChart data={data}>
+  <ChartContent>
+    <ChartPlot accessibilityLabel="Daily distance in kilometres">
+      <ChartBars />
+    </ChartPlot>
+    <ChartXAxis />
+  </ChartContent>
+</BarChart>
+```
+
+An empty series or a value that is not finite hides the chart.
+
+## Composition
+
+```
+LineChart or BarChart
+├── ChartYAxis
+└── ChartContent
+    ├── ChartPlot
+    │   ├── ChartGrid
+    │   ├── ChartLine and ChartDots
+    │   └── ChartBars
+    └── ChartXAxis
+```
+
+`ChartPlot` holds the marks, and later ones draw on top of earlier ones. Only `ChartContent` and `ChartPlot` are needed for layout, so a plot holding just a `ChartLine` makes a sparkline. Put `ChartYAxis` after `ChartContent` to move it to the right.
+
+## Selecting a point
+
+Pass `onSelect` to make the plot pressable. A press selects the nearest point on a line, or the bar in that column. The chart tracks the selection itself unless you pass `selectedIndex` to control it.
+
+```tsx
+import { useState } from "react";
+import { Text } from "@/components/ui/text";
+
+function DistanceChart() {
+  const [selected, setSelected] = useState(data.length - 1);
+  return (
+    <>
+      <Text>{data[selected].value} km</Text>
+      <BarChart data={data} onSelect={setSelected} selectedIndex={selected}>
+        <ChartContent>
+          <ChartPlot accessibilityLabel="Daily distance in kilometres">
+            <ChartBars />
+          </ChartPlot>
+          <ChartXAxis />
+        </ChartContent>
+      </BarChart>
+    </>
+  );
+}
+```
+
+The selected dot is larger, and bars that are not selected are dimmed. To highlight a point without making the chart pressable, pass `selectedIndex` on its own.
+
+## Scale and labels
+
+The vertical scale runs from zero to `max`, which defaults to the largest value. Set `ticks` to choose the grid lines, and `format` to change how an axis reads:
+
+```tsx
+<LineChart data={data} max={100} ticks={[100, 75, 50, 25, 0]}>
+  <ChartYAxis format={(value) => `${value}%`} />
+  ...
+</LineChart>
+```
+
+`ChartXAxis` labels every bar, or the first and last point of a line. To show values above the bars, add a second one before the plot:
+
+```tsx
+<ChartContent>
+  <ChartXAxis format={({ value }) => value} />
+  <ChartPlot accessibilityLabel="Daily distance in kilometres">
+    <ChartBars />
+  </ChartPlot>
+  <ChartXAxis />
+</ChartContent>
+```
+
+Points are evenly spaced, whatever their labels say.
+
+## Colors
+
+Set the line color with a text color class, and the bar and dot colors with a background class:
+
+```tsx
+<ChartLine className="text-blue-500" strokeWidth={3} />
+<ChartDots className="bg-blue-500" />
+```
+
+To style one mark, render it by index. This draws a single dot at the end of the line:
+
+```tsx
+<ChartLine />
+<ChartDot className="bg-blue-500 size-3" index={data.length - 1} />
+```
+
+## Custom marks
+
+`useChart` returns the scale, so you can draw your own marks inside `ChartPlot`. This adds a goal line:
+
+```tsx
+import { View } from "react-native";
+import { useChart } from "@/components/ui/chart";
+
+function ChartGoal({ value }: { value: number }) {
+  const { toY } = useChart();
+  return (
+    <View
+      className="bg-primary absolute inset-x-0 h-px"
+      style={{ top: toY(value) }}
+    />
+  );
+}
+```
+
+## Accessibility
+
+Screen readers announce the label of `ChartPlot` followed by every point. For a long series, pass a shorter summary in `accessibilityValue={{ text: summary }}`. When `onSelect` is set, they announce the selected point and can swipe up and down to move between points. The axes are hidden from screen readers.
+
+## API Reference
+
+### LineChart
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    data: {
+      description: "Observations in order.",
+      type: "readonly ChartPoint[]",
+      required: true,
+    },
+    max: {
+      description: "Top of the vertical scale, which starts at zero. Defaults to the largest value.",
+      type: "number",
+    },
+    ticks: {
+      description: "Values marked by the grid and vertical axis. Defaults to the top, middle, and bottom of the scale.",
+      type: "readonly number[]",
+    },
+    height: {
+      description: "Height of the plot in points.",
+      type: "number",
+      default: "120",
+    },
+    selectedIndex: {
+      description: "Index of the selected point.",
+      type: "number",
+    },
+    defaultSelectedIndex: {
+      description: "Index selected at first when uncontrolled.",
+      type: "number",
+    },
+    onSelect: {
+      description: "Called with the index of the pressed point. Makes the plot pressable.",
+      type: "(index: number) => void",
+    },
+  }}
+/>
+
+### BarChart
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. Takes the same props as `LineChart`.
+
+### ChartContent
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. Stacks the plot and horizontal axis beside the vertical axis.
+
+### ChartPlot
+
+Extends [React Native Pressable](https://reactnative.dev/docs/pressable#props) props. It is a plain view unless the chart has `onSelect` or the plot has `onPress`.
+
+<TypeTable
+  type={{
+    accessibilityLabel: {
+      description: "What the chart shows.",
+      type: "string",
+      required: true,
+    },
+  }}
+/>
+
+### ChartGrid
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. They apply to every line.
+
+### ChartLine
+
+Extends [Polyline](https://github.com/software-mansion/react-native-svg/blob/main/USAGE.md#polyline) props, except `points`.
+
+### ChartDots, ChartBars
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props. They apply to every dot or bar.
+
+### ChartDot, ChartBar
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    index: {
+      description: "Index of the point to draw.",
+      type: "number",
+      required: true,
+    },
+  }}
+/>
+
+### ChartXAxis
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    format: {
+      description: "Text for each label. Defaults to the label of the point.",
+      type: "(point: ChartPoint, index: number) => string | number",
+    },
+    labelClassName: {
+      description: "Classes for each label.",
+      type: "string",
+    },
+  }}
+/>
+
+### ChartYAxis
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    format: {
+      description: "Text for each tick. Defaults to the tick value.",
+      type: "(value: number) => string | number",
+    },
+    labelClassName: {
+      description: "Classes for each label.",
+      type: "string",
+    },
+  }}
+/>
+
+### ChartPoint
+
+<TypeTable
+  type={{
+    label: {
+      description: "Name of the point, such as a date.",
+      type: "string",
+      required: true,
+    },
+    value: {
+      description: "Size of the point. Values outside the scale are clamped.",
+      type: "number",
+      required: true,
+    },
+    accessibilityLabel: {
+      description: "Read by screen readers in place of the label and value.",
+      type: "string",
+    },
+  }}
+/>
+
+### useChart
+
+Returns the scale and state of the surrounding chart.
+
+<TypeTable
+  type={{
+    data: {
+      description: "Observations in order.",
+      type: "readonly ChartPoint[]",
+    },
+    width: {
+      description: "Width of the plot, or 0 until it has been measured.",
+      type: "number",
+    },
+    height: {
+      description: "Height of the plot.",
+      type: "number",
+    },
+    max: {
+      description: "Top of the vertical scale.",
+      type: "number",
+    },
+    ticks: {
+      description: "Values marked by the grid and vertical axis.",
+      type: "readonly number[]",
+    },
+    selectedIndex: {
+      description: "Index of the selected point.",
+      type: "number | undefined",
+    },
+    toX: {
+      description: "Horizontal center of a point within the plot.",
+      type: "(index: number) => number",
+    },
+    toY: {
+      description: "Vertical position of a value within the plot.",
+      type: "(value: number) => number",
+    },
+  }}
+/>

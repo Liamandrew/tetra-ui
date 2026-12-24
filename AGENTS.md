@@ -79,6 +79,10 @@ Some components pull in registry dependencies automatically via the CLI. Complex
 | switch, slider | @expo/ui |
 | form | react-hook-form |
 | carousel | gesture-handler, reanimated, button, icons |
+| progress | text, reanimated, svg, worklets |
+| chart | text, svg |
+| media-scrubber | text, gesture-handler |
+| stepper | icons, slot, text, reanimated, worklets |
 | otp-input | input, text, reanimated |
 | toast | sonner-native, gesture-handler, reanimated, safe-area, screens, svg |
 | popover | portal, scrim, slot, reanimated, safe-area |

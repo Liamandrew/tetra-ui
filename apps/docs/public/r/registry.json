@@ -135,6 +135,25 @@
       ]
     },
     {
+      "name": "chart",
+      "type": "registry:ui",
+      "title": "Chart",
+      "description": "Composable line and bar charts for a single series.",
+      "dependencies": [
+        "react-native-svg"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/chart.tsx",
+          "type": "registry:ui",
+          "target": "@ui/chart.tsx"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -330,6 +349,25 @@
           "path": "ui/label.tsx",
           "type": "registry:ui",
           "target": "@ui/label.tsx"
+        }
+      ]
+    },
+    {
+      "name": "media-scrubber",
+      "type": "registry:ui",
+      "title": "Media Scrubber",
+      "description": "A draggable timeline for audio and video, with optional markers and a time tooltip.",
+      "dependencies": [
+        "react-native-gesture-handler"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/media-scrubber.tsx",
+          "type": "registry:ui",
+          "target": "@ui/media-scrubber.tsx"
         }
       ]
     },
@@ -612,9 +650,11 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "Displays an indicator showing the completion progress of a task.",
+      "description": "Displays completion progress as a bar, steps, or a ring.",
       "dependencies": [
-        "react-native-reanimated"
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
       ],
       "registryDependencies": [
         "@tetra-ui/text"
@@ -850,6 +890,44 @@
           "path": "ui/stack.tsx",
           "type": "registry:ui",
           "target": "@ui/stack.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stat",
+      "type": "registry:ui",
+      "title": "Stat",
+      "description": "Displays a labelled figure with an optional unit and description.",
+      "registryDependencies": [
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/stat.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stat.tsx"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Shows progress through a series of steps, with optional pressable steps.",
+      "dependencies": [
+        "react-native-reanimated",
+        "react-native-worklets"
+      ],
+      "registryDependencies": [
+        "@tetra-ui/icons",
+        "@tetra-ui/slot",
+        "@tetra-ui/text"
+      ],
+      "files": [
+        {
+          "path": "ui/stepper.tsx",
+          "type": "registry:ui",
+          "target": "@ui/stepper.tsx"
         }
       ]
     },
