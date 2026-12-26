@@ -270,46 +270,6 @@ export const useCSSVariable = (input) =>
 `,
   ],
   [
-    "lucide-react-native",
-    `
-import React from "react";
-const makeIcon = (name) => (props) => React.createElement(name, props);
-export const Archive = makeIcon("Archive");
-export const BadgeCheck = makeIcon("BadgeCheck");
-export const Bell = makeIcon("Bell");
-export const BookOpen = makeIcon("BookOpen");
-export const Calendar = makeIcon("Calendar");
-export const CalendarPlus = makeIcon("CalendarPlus");
-export const Check = makeIcon("Check");
-export const CheckCircle2 = makeIcon("CheckCircle2");
-export const ChevronDown = makeIcon("ChevronDown");
-export const ChevronLeft = makeIcon("ChevronLeft");
-export const ChevronRight = makeIcon("ChevronRight");
-export const ChevronUp = makeIcon("ChevronUp");
-export const Circle = makeIcon("Circle");
-export const CircleAlert = makeIcon("CircleAlert");
-export const CircleCheck = makeIcon("CircleCheck");
-export const Clock = makeIcon("Clock");
-export const EllipsisVertical = makeIcon("EllipsisVertical");
-export const Eye = makeIcon("Eye");
-export const EyeOff = makeIcon("EyeOff");
-export const Info = makeIcon("Info");
-export const Mail = makeIcon("Mail");
-export const Minus = makeIcon("Minus");
-export const Moon = makeIcon("Moon");
-export const Pin = makeIcon("Pin");
-export const Plus = makeIcon("Plus");
-export const Search = makeIcon("Search");
-export const Shield = makeIcon("Shield");
-export const ShoppingCart = makeIcon("ShoppingCart");
-export const Star = makeIcon("Star");
-export const Sun = makeIcon("Sun");
-export const Trash2 = makeIcon("Trash2");
-export const TriangleAlert = makeIcon("TriangleAlert");
-export const X = makeIcon("X");
-`,
-  ],
-  [
     "@expo/ui",
     `
 import React from "react";
@@ -426,11 +386,30 @@ function resolveTsFile(basePath) {
   return null;
 }
 
+const LUCIDE_ICON_PREFIX = "lucide-react-native/icons/";
+
+/** Mocks `lucide-react-native/icons/chevron-down` as a `ChevronDown` element. */
+function mockLucideIcon(specifier) {
+  const name = specifier
+    .slice(LUCIDE_ICON_PREFIX.length)
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+
+  return `
+import React from "react";
+export default (props) => React.createElement(${JSON.stringify(name)}, props);
+`;
+}
+
 const VIRTUAL_PREFIX = `${pathToFileURL(path.join(testDir, "__virtual__")).href}/`;
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (VIRTUAL_MOCKS.has(specifier)) {
+    if (
+      VIRTUAL_MOCKS.has(specifier) ||
+      specifier.startsWith(LUCIDE_ICON_PREFIX)
+    ) {
       return {
         shortCircuit: true,
         url: `${VIRTUAL_PREFIX}${encodeURIComponent(specifier)}.mjs`,
@@ -490,7 +469,7 @@ registerHooks({
       return {
         format: "module",
         shortCircuit: true,
-        source: VIRTUAL_MOCKS.get(name),
+        source: VIRTUAL_MOCKS.get(name) ?? mockLucideIcon(name),
       };
     }
 

@@ -1,4 +1,5 @@
-import type { LucideIcon } from "lucide-react-native";
+import type { ComponentProps, ComponentType } from "react";
+import type { StyleProp, ViewStyle } from "react-native";
 import Svg from "react-native-svg";
 import { withUniwind } from "uniwind";
 import { cn } from "@/registry/lib/utils";
@@ -19,13 +20,31 @@ const styledSvgOptionMapping = {
 
 export const StyledSvg = withUniwind(Svg, styledSvgOptionMapping);
 
-export const createStyledIcon = (Icon: LucideIcon): LucideIcon => {
-  const UniwindIcon = withUniwind(Icon, styledSvgOptionMapping);
+/** The props an icon needs to accept for `className` to size and color it. */
+type IconProps = {
+  height?: number | string;
+  style?: StyleProp<ViewStyle>;
+  width?: number | string;
+};
+
+/** The icon's own type, with `className` added if it doesn't already have it. */
+type StyledIconComponent<TIcon extends ComponentType<IconProps>> =
+  "className" extends keyof ComponentProps<TIcon>
+    ? TIcon
+    : ComponentType<ComponentProps<TIcon> & { className?: string }>;
+
+export const createStyledIcon = <TIcon extends ComponentType<IconProps>>(
+  Icon: TIcon
+): StyledIconComponent<TIcon> => {
+  const UniwindIcon = withUniwind(
+    Icon as ComponentType<IconProps>,
+    styledSvgOptionMapping
+  );
 
   const StyledIcon = ({
     className,
     ...props
-  }: React.ComponentProps<typeof UniwindIcon>) => {
+  }: ComponentProps<typeof UniwindIcon>) => {
     return (
       <UniwindIcon
         className={cn("text-foreground size-6", className)}
@@ -34,5 +53,5 @@ export const createStyledIcon = (Icon: LucideIcon): LucideIcon => {
     );
   };
 
-  return StyledIcon as LucideIcon;
+  return StyledIcon as unknown as StyledIconComponent<TIcon>;
 };

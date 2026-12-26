@@ -1,32 +1,31 @@
-import {
-  Archive,
-  BadgeCheck,
-  Bell,
-  BookOpen,
-  CalendarPlus,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  CircleAlert,
-  CircleCheck,
-  EllipsisVertical,
-  Eye,
-  EyeOff,
-  Info,
-  Mail,
-  Moon,
-  Pin,
-  Plus,
-  Search,
-  Shield,
-  ShoppingCart,
-  Star,
-  Sun,
-  Trash2,
-  TriangleAlert,
-  X,
-} from "lucide-react-native";
+// Import each icon by path. Importing from "lucide-react-native" adds every Lucide icon to your app bundle.
+import Archive from "lucide-react-native/icons/archive";
+import BadgeCheck from "lucide-react-native/icons/badge-check";
+import Bell from "lucide-react-native/icons/bell";
+import BookOpen from "lucide-react-native/icons/book-open";
+import CalendarPlus from "lucide-react-native/icons/calendar-plus";
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import CircleCheck from "lucide-react-native/icons/circle-check";
+import EllipsisVertical from "lucide-react-native/icons/ellipsis-vertical";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import Info from "lucide-react-native/icons/info";
+import Mail from "lucide-react-native/icons/mail";
+import Moon from "lucide-react-native/icons/moon";
+import Pin from "lucide-react-native/icons/pin";
+import Plus from "lucide-react-native/icons/plus";
+import Search from "lucide-react-native/icons/search";
+import Shield from "lucide-react-native/icons/shield";
+import ShoppingCart from "lucide-react-native/icons/shopping-cart";
+import Star from "lucide-react-native/icons/star";
+import Sun from "lucide-react-native/icons/sun";
+import Trash2 from "lucide-react-native/icons/trash-2";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
+import X from "lucide-react-native/icons/x";
 import { createStyledIcon } from "./styled-icon";
 
 export type { LucideIcon } from "lucide-react-native";

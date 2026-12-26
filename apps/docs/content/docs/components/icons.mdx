@@ -37,18 +37,19 @@ npm install react-native-svg lucide-react-native
 <Step>Create a styled SVG component</Step>
 
 ```tsx title="components/ui/icons/styled-icon.tsx"
-import type { LucideIcon } from "lucide-react-native";
+import type { ComponentProps, ComponentType } from "react";
+import type { StyleProp, ViewStyle } from "react-native";
 import Svg from "react-native-svg";
 import { withUniwind } from "uniwind";
 import { cn } from "@/lib/utils";
 
 const styledSvgOptionMapping = {
-  style: {
-    fromClassName: "className",
-  },
   height: {
     fromClassName: "className",
     styleProperty: "height",
+  },
+  style: {
+    fromClassName: "className",
   },
   width: {
     fromClassName: "className",
@@ -58,33 +59,52 @@ const styledSvgOptionMapping = {
 
 export const StyledSvg = withUniwind(Svg, styledSvgOptionMapping);
 
-export const createStyledIcon = (Icon: LucideIcon): LucideIcon => {
-  const UniwindIcon = withUniwind(Icon, styledSvgOptionMapping);
+/** The props an icon needs to accept for `className` to size and color it. */
+type IconProps = {
+  height?: number | string;
+  style?: StyleProp<ViewStyle>;
+  width?: number | string;
+};
+
+/** The icon's own type, with `className` added if it doesn't already have it. */
+type StyledIconComponent<TIcon extends ComponentType<IconProps>> =
+  "className" extends keyof ComponentProps<TIcon>
+    ? TIcon
+    : ComponentType<ComponentProps<TIcon> & { className?: string }>;
+
+export const createStyledIcon = <TIcon extends ComponentType<IconProps>>(
+  Icon: TIcon
+): StyledIconComponent<TIcon> => {
+  const UniwindIcon = withUniwind(
+    Icon as ComponentType<IconProps>,
+    styledSvgOptionMapping
+  );
 
   const StyledIcon = ({
     className,
     ...props
-  }: React.ComponentProps<typeof UniwindIcon>) => {
+  }: ComponentProps<typeof UniwindIcon>) => {
     return (
       <UniwindIcon
-        className={cn("size-6 text-foreground", className)}
+        className={cn("text-foreground size-6", className)}
         {...props}
       />
     );
   };
 
-  return StyledIcon as LucideIcon;
+  return StyledIcon as unknown as StyledIconComponent<TIcon>;
 };
 ```
 
 <Step>Convert your favourite SVG icon library to a styled React Native SVG component</Step>
 
-```tsx title="components/ui/icons/search.tsx"
-import {
-  Check,
-  ChevronDown,
-} from "lucide-react-native";
+```tsx title="components/ui/icons/index.ts"
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { createStyledIcon } from "./styled-icon";
+
+export type { LucideIcon } from "lucide-react-native";
+export * from "./styled-icon";
 
 export const CheckIcon = createStyledIcon(Check);
 export const ChevronDownIcon = createStyledIcon(ChevronDown);
@@ -107,6 +127,30 @@ import { BadgeCheckIcon } from "@/components/ui/icons";
 <BadgeCheckIcon />
 ```
 
+## Adding icons
+
+Add icons to `components/ui/icons/index.ts` as you need them:
+
+```tsx title="components/ui/icons/index.ts"
+import Heart from "lucide-react-native/icons/heart";
+
+export const HeartIcon = createStyledIcon(Heart);
+```
+
+Import each icon by its path, not from `"lucide-react-native"`. Metro doesn't remove unused exports by default, so importing from the package root adds every Lucide icon to your app bundle.
+
+### Other icon libraries
+
+`createStyledIcon` works with any SVG icon component that accepts `style`, `width` and `height`:
+
+```tsx title="components/ui/icons/index.ts"
+import Logo from "@/assets/logo.svg";
+
+export const LogoIcon = createStyledIcon(Logo);
+```
+
+Importing `.svg` files like this requires [react-native-svg-transformer](https://github.com/kristerkari/react-native-svg-transformer). For `text-*` classes to set the color, the SVG must use `currentColor`.
+
 ## API Reference
 
 ### Icons
@@ -114,6 +158,12 @@ import { BadgeCheckIcon } from "@/components/ui/icons";
 Exported icons (for example `BadgeCheckIcon`, `ChevronRightIcon`) are Lucide icons wrapped with Uniwind. They accept [Lucide React Native](https://lucide.dev/guide/packages/lucide-react-native) props plus `className`, and default to `size-6 text-foreground`.
 
 ## Changelog
+
+### 2026-12-26 - Smaller bundles and support for other icon libraries
+
+Icons are now imported by path, such as `lucide-react-native/icons/check`, so only the icons you use are added to your app bundle. To update an existing project, change the imports in `components/ui/icons/index.ts`.
+
+`createStyledIcon` now accepts any SVG icon component, not only Lucide icons.
 
 ### 2026-07-08 - Renamed createStyledSvg to createStyledIcon
 
