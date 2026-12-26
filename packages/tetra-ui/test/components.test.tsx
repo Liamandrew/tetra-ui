@@ -77,6 +77,11 @@ import {
   ProgressValue,
 } from "../src/bases/react-native/components/progress.tsx";
 import {
+  Rating,
+  RatingItem,
+  RatingItemIcon,
+} from "../src/bases/react-native/components/rating.tsx";
+import {
   Select,
   SelectTrigger,
 } from "../src/bases/react-native/components/select.tsx";
@@ -1144,6 +1149,133 @@ describe("tetra-ui react-native foundations", () => {
         );
       }
       assert.deepEqual(calls, ["next", "previous"]);
+    });
+  });
+
+  describe("Rating", () => {
+    const findRoot = (renderer: ReactTestRenderer) =>
+      renderer.root.findByProps({ "data-slot": "rating" });
+    const press = (renderer: ReactTestRenderer, value: number) =>
+      act(() =>
+        renderer.root
+          .findAllByType("Pressable" as never)
+          [value - 1].props.onPress()
+      );
+    const step = (renderer: ReactTestRenderer, actionName: string) =>
+      act(() =>
+        findRoot(renderer).props.onAccessibilityAction({
+          nativeEvent: { actionName },
+        })
+      );
+    const fills = (renderer: ReactTestRenderer) =>
+      renderer.root
+        .findAllByType("View" as never)
+        .filter((view) => view.props["data-slot"] === "rating-item-fill")
+        .map((view) => Math.round(Number.parseFloat(view.props.style.width)));
+    const text = (renderer: ReactTestRenderer) =>
+      findRoot(renderer).props.accessibilityValue.text;
+
+    it("fills part of an icon for a fraction and clamps invalid values", () => {
+      assert.deepEqual(
+        fills(render(<Rating readOnly value={2.5} />)),
+        [100, 100, 50]
+      );
+      assert.equal(fills(render(<Rating max={3} value={9} />)).length, 3);
+      for (const value of [-1, Number.NaN]) {
+        const renderer = render(<Rating value={value} />);
+        assert.deepEqual(fills(renderer), []);
+        assert.equal(text(renderer), "0 of 5");
+      }
+    });
+
+    it("selects pressed items and only clears when clearable", () => {
+      const calls: number[] = [];
+      const track = (value: number) => calls.push(value);
+      const renderer = render(<Rating onValueChange={track} />);
+      press(renderer, 4);
+      press(renderer, 4);
+      assert.deepEqual(calls.splice(0), [4]);
+      assert.equal(text(renderer), "4 of 5");
+
+      const clearable = render(
+        <Rating clearable defaultValue={4} onValueChange={track} />
+      );
+      press(clearable, 4);
+      assert.deepEqual(calls, [0]);
+    });
+
+    it("keeps a controlled value until it changes", () => {
+      const calls: number[] = [];
+      const renderer = render(
+        <Rating onValueChange={(value) => calls.push(value)} value={2} />
+      );
+      press(renderer, 5);
+      assert.deepEqual(calls, [5]);
+      assert.equal(text(renderer), "2 of 5");
+    });
+
+    it("steps to whole ratings within bounds for screen readers", () => {
+      const calls: number[] = [];
+      const track = (value: number) => calls.push(value);
+      const renderer = render(
+        <Rating defaultValue={3.5} onValueChange={track} />
+      );
+      for (const action of ["increment", "increment", "increment"]) {
+        step(renderer, action);
+      }
+      assert.deepEqual(calls.splice(0), [4, 5]);
+
+      step(render(<Rating onValueChange={track} value={2.5} />), "decrement");
+      step(render(<Rating onValueChange={track} value={1} />), "decrement");
+      step(render(<Rating onValueChange={track} value={0} />), "decrement");
+      assert.deepEqual(calls.splice(0), [2]);
+      step(
+        render(<Rating clearable onValueChange={track} value={1} />),
+        "decrement"
+      );
+      assert.deepEqual(calls, [0]);
+    });
+
+    it("ignores input while disabled or read-only", () => {
+      for (const props of [{ disabled: true }, { readOnly: true }]) {
+        const renderer = render(
+          <Rating
+            {...props}
+            onValueChange={() => assert.fail("locked rating")}
+            value={3}
+          />
+        );
+        step(renderer, "increment");
+        assert.equal(findRoot(renderer).props.accessibilityActions, undefined);
+        for (const item of renderer.root.findAllByType("Pressable" as never)) {
+          assert.equal(item.props.disabled, true);
+        }
+      }
+    });
+
+    it("draws a custom icon and takes its state from Field", () => {
+      const renderer = render(
+        <Field disabled invalid>
+          <FieldControl>
+            <Rating value={1}>
+              <RatingItem value={1}>
+                <RatingItemIcon className="text-destructive">
+                  <View testID="heart" />
+                </RatingItemIcon>
+              </RatingItem>
+            </Rating>
+          </FieldControl>
+        </Field>
+      );
+      const hearts = renderer.root
+        .findAllByType("View" as never)
+        .filter((view) => view.props.testID === "heart");
+      assert.deepEqual(
+        hearts.map((heart) => heart.props.fill),
+        [undefined, "currentColor"]
+      );
+      assert.ok(hearts[0].props.className.includes("text-destructive"));
+      assert.equal(findRoot(renderer).props.accessibilityState.disabled, true);
     });
   });
 

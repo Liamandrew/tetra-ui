@@ -1,0 +1,247 @@
+---
+title: Rating
+description: Collects or displays a rating, with fractional values and custom icons.
+---
+
+<ComponentPreview name="rating" type="png" />
+
+## Installation
+
+<Tabs defaultValue="cli">
+
+<TabsList>
+  <TabsTrigger value="cli">CLI</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```package-install
+npx shadcn@latest add @tetra-ui/rating
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps>
+
+<Step>Add [Icons](/docs/components/icons). If you already have them, add `StarIcon` to your icons file.</Step>
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="rating" title="components/ui/rating.tsx" />
+
+</Steps>
+
+</TabsContent>
+
+</Tabs>
+
+## Usage
+
+```tsx
+import { Rating } from "@/components/ui/rating";
+```
+
+```tsx
+const [rating, setRating] = useState(0);
+
+<Rating
+  accessibilityLabel="Your rating"
+  onValueChange={setRating}
+  value={rating}
+/>
+```
+
+A rating of `0` means nothing is selected. For an uncontrolled rating, pass `defaultValue` instead of `value`.
+
+## Composition
+
+```
+Rating
+└── RatingItem
+    └── RatingItemIcon
+```
+
+`Rating` draws five stars by default, so you only need the other parts to change the icons.
+
+## Read-only
+
+Use `readOnly` to show an average. Fractions fill part of a star:
+
+```tsx
+import { Stack } from "@/components/ui/stack";
+import { Text } from "@/components/ui/text";
+
+<Stack className="items-center" direction="row" gap="sm">
+  <Rating accessibilityLabel="Average rating" readOnly size="sm" value={4.6} />
+  <Text className="text-muted-foreground text-sm">128 reviews</Text>
+</Stack>
+```
+
+Presses pass through a read-only rating, so it can sit inside a pressable card.
+
+## Sizes
+
+```tsx
+<Rating size="sm" />
+<Rating />
+<Rating size="lg" />
+```
+
+Ratings that can be pressed are always 44 points tall, whatever the icon size.
+
+## Clearing
+
+With `clearable`, pressing the current rating again resets it to `0`:
+
+```tsx
+<Rating clearable onValueChange={setRating} value={rating} />
+```
+
+## Icons
+
+Pass your own items to change the icon or its color. Each `RatingItem` needs a `value`, counted from 1:
+
+```tsx
+import { Heart } from "lucide-react-native";
+import { createStyledIcon } from "@/components/ui/icons";
+import { Rating, RatingItem, RatingItemIcon } from "@/components/ui/rating";
+
+const HeartIcon = createStyledIcon(Heart);
+
+<Rating onValueChange={setRating} value={rating}>
+  {[1, 2, 3, 4, 5].map((value) => (
+    <RatingItem key={value} value={value}>
+      <RatingItemIcon className="text-destructive">
+        <HeartIcon />
+      </RatingItemIcon>
+    </RatingItem>
+  ))}
+</Rating>
+```
+
+`className` on `RatingItemIcon` styles both copies of the icon, except that empty icons keep their own color. Choose icons with a closed outline, since the filled copy sets `fill`. If you show more or fewer than five items, set `max` to match.
+
+## In a form
+
+Wrap the rating in `FieldControl` to pass on the field's disabled and invalid states:
+
+```tsx
+<Controller
+  control={form.control}
+  name="rating"
+  render={({ field, formState }) => (
+    <Field {...validateField(formState.errors, "rating")}>
+      <FieldLabel>Rating</FieldLabel>
+      <FieldControl>
+        <Rating
+          accessibilityLabel="Rating"
+          onValueChange={field.onChange}
+          value={field.value}
+        />
+      </FieldControl>
+      <FieldErrorMessage />
+    </Field>
+  )}
+/>
+```
+
+See [Form](/docs/components/form) for the full setup.
+
+## Accessibility
+
+Screen readers treat the rating as one adjustable control, read its value as "4 of 5", and move it one whole rating at a time. A read-only rating is announced as an image. Pass an `accessibilityLabel` that says what is being rated.
+
+## API Reference
+
+### Rating
+
+Extends [React Native View](https://reactnative.dev/docs/view#props) props.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Current rating. Fractions fill part of an icon.",
+      type: "number",
+    },
+    defaultValue: {
+      description: "Initial rating when uncontrolled.",
+      type: "number",
+      default: "0",
+    },
+    onValueChange: {
+      description: "Called with the new rating, or 0 when it is cleared.",
+      type: "(value: number) => void",
+    },
+    max: {
+      description: "Highest rating, and how many stars are drawn by default.",
+      type: "number",
+      default: "5",
+    },
+    size: {
+      description: "Size of the icons.",
+      type: '"sm" | "default" | "lg"',
+      default: '"default"',
+    },
+    readOnly: {
+      description: "Shows the rating without letting it change.",
+      type: "boolean",
+      default: "false",
+    },
+    clearable: {
+      description: "Lets the current rating be pressed again to reset it to 0.",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Dims the rating and stops it from changing.",
+      type: "boolean",
+      default: "false",
+    },
+    invalid: {
+      description: "Outlines the empty icons in the destructive color.",
+      type: "boolean",
+      default: "false",
+    },
+    children: {
+      description: "Replaces the default stars with your own items.",
+      type: "React.ReactNode",
+    },
+  }}
+/>
+
+### RatingItem
+
+Extends [React Native Pressable](https://reactnative.dev/docs/pressable#props) props.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Rating this item selects, counted from 1.",
+      type: "number",
+      required: true,
+    },
+    children: {
+      description: "Replaces the default star.",
+      type: "React.ReactNode",
+    },
+  }}
+/>
+
+### RatingItemIcon
+
+<TypeTable
+  type={{
+    children: {
+      description: "A single icon element.",
+      type: "React.ReactNode",
+      required: true,
+    },
+    className: {
+      description: "Classes for the icon. Text colors only apply to the filled part.",
+      type: "string",
+    },
+  }}
+/>

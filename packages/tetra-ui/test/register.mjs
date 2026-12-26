@@ -302,6 +302,7 @@ export const Plus = makeIcon("Plus");
 export const Search = makeIcon("Search");
 export const Shield = makeIcon("Shield");
 export const ShoppingCart = makeIcon("ShoppingCart");
+export const Star = makeIcon("Star");
 export const Sun = makeIcon("Sun");
 export const Trash2 = makeIcon("Trash2");
 export const TriangleAlert = makeIcon("TriangleAlert");

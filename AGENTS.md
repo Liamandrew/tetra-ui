@@ -82,6 +82,7 @@ Some components pull in registry dependencies automatically via the CLI. Complex
 | progress | text, reanimated, svg, worklets |
 | chart | text, svg |
 | media-scrubber | text, gesture-handler |
+| rating | icons |
 | stepper | icons, slot, text, reanimated, worklets |
 | otp-input | input, text, reanimated |
 | toast | sonner-native, gesture-handler, reanimated, safe-area, screens, svg |

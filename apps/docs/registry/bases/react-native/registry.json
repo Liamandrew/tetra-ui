@@ -569,6 +569,19 @@
       ]
     },
     {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "Collects or displays a rating, with fractional values and custom icons.",
+      "registryDependencies": ["@tetra-ui/icons"],
+      "files": [
+        {
+          "path": "../../packages/tetra-ui/src/bases/react-native/components/rating.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "portal",
       "type": "registry:ui",
       "title": "Portal",

@@ -21,6 +21,7 @@ import {
   Search,
   Shield,
   ShoppingCart,
+  Star,
   Sun,
   Trash2,
   TriangleAlert,
@@ -53,6 +54,7 @@ export const PlusIcon = createStyledIcon(Plus);
 export const SearchIcon = createStyledIcon(Search);
 export const ShieldIcon = createStyledIcon(Shield);
 export const ShoppingCartIcon = createStyledIcon(ShoppingCart);
+export const StarIcon = createStyledIcon(Star);
 export const SunIcon = createStyledIcon(Sun);
 export const TrashIcon = createStyledIcon(Trash2);
 export const TriangleAlertIcon = createStyledIcon(TriangleAlert);

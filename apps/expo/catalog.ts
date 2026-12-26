@@ -50,6 +50,7 @@ export const componentGroups = {
     "otp-input",
     "password-input",
     "radio",
+    "rating",
     "search-input",
     "segmented-control",
     "select",

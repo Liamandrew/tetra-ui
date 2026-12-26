@@ -26,6 +26,7 @@ export * from "./password-input";
 export * from "./popover";
 export * from "./progress";
 export * from "./radio";
+export * from "./rating";
 export * from "./scrim";
 export * from "./search-input";
 export * from "./segmented-control";

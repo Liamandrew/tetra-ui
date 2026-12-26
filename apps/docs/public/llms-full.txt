@@ -491,6 +491,21 @@ A control that indicates a selected option within a group.
 Docs: https://tetra-ui.com/docs/components/radio
 Deps: react-native-reanimated
 
+### rating
+Collects or displays a rating, with fractional values and custom icons.
+Docs: https://tetra-ui.com/docs/components/rating
+Registry deps: icons
+Exports: Rating, RatingItem, RatingItemIcon
+Props: value, defaultValue, onValueChange, max (default 5), size ("sm" | "default" | "lg"), readOnly, clearable, disabled, invalid
+
+```tsx
+<Rating accessibilityLabel="Your rating" onValueChange={setRating} value={rating} />
+<Rating readOnly size="sm" value={4.6} />
+```
+
+- Draws `max` stars by default. Pass `RatingItem` children (each needs a `value`, counted from 1) with a `RatingItemIcon` to change the icon.
+- Presses select whole ratings. Fractional values fill part of an icon.
+
 ### portal
 Renders children into a different part of the app.
 Docs: https://tetra-ui.com/docs/components/portal

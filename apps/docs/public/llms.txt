@@ -63,6 +63,7 @@ Install any component with `npx shadcn@latest add @tetra-ui/{name}`.
 - [portal](https://tetra-ui.com/docs/components/portal): Render children in a different part of the app
 - [progress](https://tetra-ui.com/docs/components/progress): Task completion indicator with linear, step, and ring variants
 - [radio](https://tetra-ui.com/docs/components/radio): Selected option indicator for radio groups
+- [rating](https://tetra-ui.com/docs/components/rating): Star rating input and display with fractional values and custom icons
 - [search-input](https://tetra-ui.com/docs/components/search-input): Search field with icon
 - [select](https://tetra-ui.com/docs/components/select): Select a value from a list of options
 - [separator](https://tetra-ui.com/docs/components/separator): Horizontal or vertical divider
