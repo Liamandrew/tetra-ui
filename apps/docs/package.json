@@ -8,7 +8,8 @@
     "dev": "next dev --turbo",
     "registry:build": "tsx ./scripts/build-registries.ts",
     "start": "next start",
-    "test": "tsx --test lib/*.test.ts"
+    "test": "node --import tsx --test --experimental-test-isolation=none lib/*.test.ts",
+    "test:isolated": "tsx --test lib/*.test.ts"
   },
   "dependencies": {
     "@repo/shadcn-ui": "workspace:*",
