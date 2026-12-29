@@ -28,6 +28,25 @@
       "cache": false,
       "dependsOn": ["fix:lint"]
     },
+    "docs#check:types": {
+      "dependsOn": ["^check:types"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/expo/catalog.ts",
+        "$TURBO_ROOT$/packages/tetra-ui/src/shared/utils.ts",
+        "$TURBO_ROOT$/packages/tetra-ui/src/bases/react-native/lib/relative-position.ts"
+      ]
+    },
+    "docs#test": {
+      "dependsOn": ["^test"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/expo/catalog.ts",
+        "$TURBO_ROOT$/apps/expo/app/blocks/**",
+        "$TURBO_ROOT$/apps/expo/components/**",
+        "$TURBO_ROOT$/packages/tetra-ui/src/**"
+      ]
+    },
     "test": {
       "dependsOn": ["^test"]
     }

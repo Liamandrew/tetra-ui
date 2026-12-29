@@ -4,11 +4,13 @@
   "scripts": {
     "build": "turbo run build",
     "check:lint": "npx ultracite check",
+    "check:serial": "turbo run check:types test --concurrency=1 --continue --output-logs=errors-only",
     "check:types": "turbo run check:types",
     "clean": "git clean -xdf node_modules",
     "dev": "turbo run dev",
     "dev:docs": "turbo run dev --filter=docs",
     "dev:expo": "turbo run dev --filter=@repo/expo",
+    "dev:expo:light": "pnpm --filter @repo/expo exec expo start --max-workers 2",
     "fix:lint": "npx ultracite fix",
     "registry:build": "turbo run registry:build --filter=docs",
     "test": "turbo run test"
