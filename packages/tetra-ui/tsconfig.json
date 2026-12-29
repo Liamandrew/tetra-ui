@@ -1,6 +1,8 @@
 {
   "extends": "@repo/typescript-config/react-library.json",
   "compilerOptions": {
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/check.tsbuildinfo",
     "outDir": "dist",
     "rootDir": ".",
     "moduleSuffixes": [".ios", ".android", ""],
