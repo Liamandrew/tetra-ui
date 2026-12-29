@@ -127,6 +127,13 @@ Requires bottom-sheet on mobile. Install with `npx shadcn@latest add @tetra-ui/s
 
 Components are React Native, Uniwind, and Expo. `packages/tetra-ui/src/bases/react-native/lib/utils.ts` and `lib/slots.ts` re-export the shared helpers for the `@/registry/lib` alias. Edit `packages/tetra-ui/src/shared/`, and point the registry item at that file.
 
+## Keeping local checks lightweight
+
+- During iteration, run the affected workspace's checks, for example `pnpm --filter @repo/tetra-ui check:types`. Batch registry source edits before rebuilding. Run `pnpm --filter docs test` after registry or Expo preview changes.
+- For full type checks and tests on a busy host, use `pnpm check:serial`. It runs one Turbo task at a time and shows failures. Use the usual parallel commands when memory is available.
+- Reuse a Metro server for the same checkout and configuration. When memory is tight, start one with `pnpm dev:expo:light` to cap Metro at two workers. Run device checks one platform at a time under pressure.
+- When dependencies change, prefer `pnpm install --prefer-offline` to reuse the local store. Check the actual install exit status before retrying. Piping through `tail` can hide a failed fetch.
+
 ## When the user asks to set up tetra-ui
 
 1. Ensure Uniwind is installed (https://docs.uniwind.dev/)
